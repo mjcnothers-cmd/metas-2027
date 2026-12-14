@@ -1,6 +1,6 @@
 'use client';
 
-import { useId } from 'react';
+import { useEffect, useId } from 'react';
 import { addDays, startOfWeek } from '@/lib/domain/dates';
 
 export type Tom = 'neutro' | 'azul' | 'verde' | 'laranja' | 'roxo';
@@ -281,11 +281,14 @@ export function CalendarioAtividade({
   hoje,
   semanas = 18,
   tom = 'azul',
+  inicio: inicioDados,
 }: {
   contagens: Map<string, number>;
   hoje: string;
   semanas?: number;
   tom?: Tom;
+  /** Dias antes desta data aparecem esbatidos (ainda não havia nada para registar). */
+  inicio?: string;
 }) {
   const inicio = addDays(startOfWeek(hoje), -(semanas - 1) * 7);
   const colunas = Array.from({ length: semanas }, (_, s) => Array.from({ length: 7 }, (_, d) => addDays(inicio, s * 7 + d)));
@@ -303,6 +306,7 @@ export function CalendarioAtividade({
               {col.map((dia) => {
                 const n = contagens.get(dia) ?? 0;
                 const futuro = dia > hoje;
+                const antes = !!inicioDados && dia < inicioDados;
                 const eHoje = dia === hoje;
                 return (
                   <span
@@ -311,7 +315,7 @@ export function CalendarioAtividade({
                     className="block h-[9px] w-[9px] rounded-full"
                     style={{
                       background: futuro ? 'transparent' : n > 0 ? COR[tom] : 'var(--surface-2)',
-                      opacity: n > 0 ? Math.min(1, 0.45 + n * 0.2) : 1,
+                      opacity: n > 0 ? Math.min(1, 0.45 + n * 0.2) : antes ? 0.3 : 1,
                       boxShadow: eHoje ? `0 0 0 2px var(--bg), 0 0 0 3.5px ${COR[tom]}` : undefined,
                     }}
                   />
@@ -320,6 +324,54 @@ export function CalendarioAtividade({
             </div>
           );
         })}
+      </div>
+    </div>
+  );
+}
+
+/* ---------- Folha (painel modal) ---------- */
+/** No iPhone sobe a partir de baixo; no iPad e no computador aparece centrada. */
+export function Folha({
+  aberta,
+  titulo,
+  onFechar,
+  children,
+}: {
+  aberta: boolean;
+  titulo: string;
+  onFechar: () => void;
+  children: React.ReactNode;
+}) {
+  useEffect(() => {
+    if (!aberta) return;
+    const tecla = (e: KeyboardEvent) => e.key === 'Escape' && onFechar();
+    window.addEventListener('keydown', tecla);
+    return () => window.removeEventListener('keydown', tecla);
+  }, [aberta, onFechar]);
+
+  if (!aberta) return null;
+  return (
+    <div className="fixed inset-0 z-50 flex items-end justify-center md:items-center" role="dialog" aria-modal="true" aria-label={titulo}>
+      <button type="button" aria-label="Fechar" className="absolute inset-0 bg-black/60" onClick={onFechar} />
+      <div
+        className="relative max-h-[90vh] w-full overflow-y-auto rounded-t-[28px] bg-[#1c1c1e] px-5 pt-3 md:max-w-md md:rounded-[28px] md:pb-6 md:pt-5"
+        style={{ paddingBottom: 'calc(20px + env(safe-area-inset-bottom))' }}
+      >
+        <div className="mx-auto mb-3 h-1.5 w-10 rounded-full bg-white/20 md:hidden" />
+        <div className="mb-4 flex items-center justify-between">
+          <h2 className="titulo-cartao">{titulo}</h2>
+          <button
+            type="button"
+            onClick={onFechar}
+            className="grid h-9 w-9 place-items-center rounded-full bg-[var(--surface)] text-[var(--muted)]"
+            aria-label="Fechar"
+          >
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+              <path d="M6 6l12 12M18 6 6 18" />
+            </svg>
+          </button>
+        </div>
+        {children}
       </div>
     </div>
   );
