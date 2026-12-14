@@ -1,7 +1,20 @@
-import { EmBreve } from '@/components/em-breve';
+import { ModuloClient } from '@/components/modulo-client';
 
 export const metadata = { title: 'Desenvolvimento profissional' };
 
 export default function Page() {
-  return <EmBreve titulo="Desenvolvimento profissional" fase="Fase 3" descricao="Estudo da SNC-AP e outros temas profissionais, com sessões, subtarefas e avaliação." />;
+  return (
+    <ModuloClient
+      config={{
+        modulo: 'desenvolvimento',
+        titulo: 'Desenvolvimento profissional',
+        sobre: 'Carreira e competências',
+        item: 'projeto',
+        itens: 'projetos',
+        exemploItem: 'Estudo da SNC-AP — módulo de consolidação',
+        rotuloValor: 'Custo',
+        exemploObjetivo: '20 horas de estudo da SNC-AP por mês',
+      }}
+    />
+  );
 }

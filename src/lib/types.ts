@@ -103,3 +103,96 @@ export interface Movimento {
   substitui_id: string | null;
   created_at: string;
 }
+
+// ---------- ETF ----------
+export interface Etf {
+  id: string;
+  nome: string;
+  ticker: string;
+  isin: string;
+  arquivado_em: string | null;
+  created_at: string;
+}
+
+export type EtfOperacaoTipo = 'compra' | 'venda';
+
+/** Compra ou venda (só acrescentar; correções por substitui_id). */
+export interface EtfOperacao {
+  id: string;
+  etf_id: string;
+  data: string;
+  tipo: EtfOperacaoTipo;
+  unidades: number;
+  preco: number;        // preço por unidade (€)
+  comissao: number;     // €
+  substitui_id: string | null;
+  created_at: string;
+}
+
+/** Cotação registada manualmente (só acrescentar). */
+export interface EtfCotacao {
+  id: string;
+  etf_id: string;
+  data: string;
+  preco: number;
+  substitui_id: string | null;
+  created_at: string;
+}
+
+// ---------- Plano de poupança ----------
+export type PlanoOrigem = 'conta' | 'etf';
+
+/** Meta de contribuição mensal. Contribuições reais: transferências para a conta, ou compras de ETF. */
+export interface PlanoPoupanca {
+  id: string;
+  nome: string;
+  origem: PlanoOrigem;
+  conta_id: string | null;
+  mensal: number;
+  alvo_anual: number | null;
+  ano: number;
+  arquivado_em: string | null;
+  created_at: string;
+}
+
+// ---------- Planeador ----------
+export type Prioridade = 'baixa' | 'media' | 'alta';
+export type Recorrencia = 'nenhuma' | 'diaria' | 'semanal' | 'mensal';
+
+export interface Tarefa {
+  id: string;
+  titulo: string;
+  data: string;               // primeira ocorrência
+  hora: string | null;        // HH:MM
+  prioridade: Prioridade;
+  modulo: string | null;
+  recorrencia: Recorrencia;
+  nota: string;
+  arquivada_em: string | null;
+  created_at: string;
+}
+
+/** Conclusão de uma ocorrência (data) de uma tarefa. */
+export interface TarefaFeita {
+  id: string;
+  tarefa_id: string;
+  data: string;
+  created_at: string;
+}
+
+// ---------- Itens dos módulos (cursos, viagens, projetos, certificações) ----------
+export type ItemEstado = 'por_iniciar' | 'em_curso' | 'concluido';
+
+export interface Item {
+  id: string;
+  modulo: string;
+  titulo: string;
+  estado: ItemEstado;
+  data_inicio: string | null;
+  data_fim: string | null;
+  valor: number | null;       // orçamento ou custo (€)
+  progresso: number;          // 0–100
+  nota: string;
+  arquivado_em: string | null;
+  created_at: string;
+}

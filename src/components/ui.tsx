@@ -250,19 +250,42 @@ export function GraficoLinha({
 }
 
 /* ---------- Gráfico de barras ---------- */
-export function GraficoBarras({ pontos, tom = 'roxo', altura = 160, destacarUltima = true }: { pontos: Ponto[]; tom?: Tom; altura?: number; destacarUltima?: boolean }) {
-  const max = Math.max(1, ...pontos.map((p) => p.valor));
+export function GraficoBarras({
+  pontos,
+  tom = 'roxo',
+  altura = 160,
+  destacarUltima = true,
+  formatar = (v: number) => String(v),
+  referencia,
+}: {
+  pontos: Ponto[];
+  tom?: Tom;
+  altura?: number;
+  destacarUltima?: boolean;
+  formatar?: (v: number) => string;
+  /** Linha horizontal de referência (ex.: valor mensal previsto). */
+  referencia?: number;
+}) {
+  const max = Math.max(1, referencia ?? 0, ...pontos.map((p) => p.valor));
+  const util = altura - 44;
   return (
-    <div className="flex items-end gap-2" style={{ height: altura }} role="img" aria-label="Gráfico de barras">
+    <div className="relative flex items-end gap-2" style={{ height: altura }} role="img" aria-label="Gráfico de barras">
+      {referencia !== undefined && referencia > 0 && (
+        <div
+          className="pointer-events-none absolute inset-x-0 border-t border-dashed border-[var(--muted-2)] opacity-60"
+          style={{ bottom: 22 + (referencia / max) * util }}
+          aria-hidden
+        />
+      )}
       {pontos.map((p, i) => {
         const ultima = destacarUltima && i === pontos.length - 1;
         return (
           <div key={i} className="flex h-full min-w-0 flex-1 flex-col items-center justify-end gap-2">
-            <span className="numero text-[11px] text-[var(--muted)]">{p.valor > 0 ? p.valor : ''}</span>
+            <span className="numero whitespace-nowrap text-[11px] text-[var(--muted)]">{p.valor > 0 ? formatar(p.valor) : ''}</span>
             <div
               className="w-full max-w-[28px] rounded-[8px]"
               style={{
-                height: `${Math.max(p.valor > 0 ? 6 : 3, (p.valor / max) * (altura - 44))}px`,
+                height: `${Math.max(p.valor > 0 ? 6 : 3, (Math.max(0, p.valor) / max) * util)}px`,
                 background: p.valor > 0 ? COR[tom] : 'var(--surface-2)',
                 opacity: p.valor > 0 ? (ultima ? 1 : 0.55) : 1,
               }}

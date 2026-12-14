@@ -53,7 +53,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
   const maisAtivo = RESTANTES.some((i) => estaAtivo(i.href, path));
 
   return (
-    <div className="mx-auto grid min-h-screen max-w-[1440px] grid-cols-1 md:grid-cols-[248px_minmax(0,1fr)] md:gap-6 md:p-5">
+    <div className="mx-auto grid min-h-screen max-w-[1440px] grid-cols-1 md:grid-cols-[248px_minmax(0,1fr)] md:gap-6 md:p-5 print:block print:p-0">
       {/* Barra lateral: iPad e computador */}
       <aside className="sticky top-5 hidden h-[calc(100vh-2.5rem)] flex-col rounded-[28px] bg-[#19191b] p-3 md:flex">
         <div className="flex items-center gap-3 px-3 pb-5 pt-3">
@@ -88,7 +88,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
 
       <main className="min-w-0 px-4 pb-[calc(96px+env(safe-area-inset-bottom))] pt-4 md:px-0 md:pb-10 md:pt-1">
         {MODO_LOCAL && (
-          <div className="mb-4 rounded-[16px] bg-[var(--laranja-fundo)] px-4 py-2.5 text-[13px] text-[var(--laranja)]">
+          <div data-banner-local className="mb-4 rounded-[16px] bg-[var(--laranja-fundo)] px-4 py-2.5 text-[13px] text-[var(--laranja)]">
             <strong className="font-semibold">Modo local.</strong> Os dados ficam só neste navegador.
           </div>
         )}

@@ -3,6 +3,7 @@
 import { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useDados } from '@/components/use-dados';
+import { PainelDia } from '@/components/painel-dia';
 import { MODULOS, FREQUENCIAS } from '@/lib/types';
 import type { Goal } from '@/lib/types';
 import { progresso, proximosDoPrazo, registosEfetivos, sequencia, periodoAtivo } from '@/lib/domain/goals';
@@ -34,7 +35,7 @@ const freqTexto = (f?: string) => FREQUENCIAS.find((x) => x.value === f)?.label.
 const fmt = (n: number) => n.toLocaleString('pt-PT', { maximumFractionDigits: 2 });
 
 export default function Dashboard() {
-  const { dados, erro } = useDados();
+  const { dados, erro, recarregar } = useDados();
   const [filtro, setFiltro] = useState<string>('todos');
   // A data só é lida no navegador, depois de os dados carregarem (nunca durante a pré-renderização).
   const hoje = dados ? hojeISO() : '';
@@ -102,6 +103,9 @@ export default function Dashboard() {
     return (
       <div>
         {cabecalho}
+        <div className="mb-4">
+          <PainelDia dados={dados} hoje={hoje} recarregar={recarregar} />
+        </div>
         <Cartao>
           <Vazio icone={<IconeAlvo tamanho={36} />} texto="Ainda não há objetivos. Comece por criar os seus objetivos para 2027.">
             <Link href="/definicoes/objetivos" className="btn mt-3 inline-flex items-center">
@@ -136,6 +140,8 @@ export default function Dashboard() {
             <Metrica valor={String(vista.proximos.length)} rotulo="Prazos" detalhe="próximos 60 dias" tom="laranja" icone={<IconeRelogio tamanho={34} />} />
           </div>
         </Cartao>
+
+        <PainelDia dados={dados} hoje={hoje} recarregar={recarregar} />
 
         <div className="grid gap-4 lg:grid-cols-2">
           {/* Atividade */}

@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { DefinicoesClient } from './definicoes-client';
+import { DadosClient } from './dados-client';
 
 export const metadata = { title: 'Definições' };
 
@@ -15,6 +16,7 @@ export default function Page() {
         <span aria-hidden>›</span>
       </Link>
       <DefinicoesClient />
+      <DadosClient />
     </div>
   );
 }

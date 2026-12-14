@@ -154,3 +154,14 @@ body {
   .barra > div { height: 100%; border-radius: 99px; background: var(--azul); transition: width 0.5s ease; }
   .erro { color: var(--vermelho); font-size: 14px; }
 }
+
+/* ---------- Impressão / PDF ---------- */
+@media print {
+  @page { margin: 14mm; }
+  aside, nav, .no-print, [data-banner-local] { display: none !important; }
+  html, body { background: #fff !important; color: #111 !important; padding: 0 !important; }
+  main { padding: 0 !important; margin: 0 !important; max-width: none !important; }
+  .cartao, .glass { background: #fff !important; border: 1px solid #ddd; box-shadow: none !important; break-inside: avoid; }
+  .bloco { background: #f4f4f6 !important; }
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
