@@ -1,172 +1,261 @@
 'use client';
 
+import { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useDados } from '@/components/use-dados';
-import { MODULOS } from '@/lib/types';
-import { estado, progresso, proximosDoPrazo, registosEfetivos } from '@/lib/domain/goals';
-import { addDays, startOfWeek } from '@/lib/domain/dates';
+import { MODULOS, FREQUENCIAS } from '@/lib/types';
+import type { Goal } from '@/lib/types';
+import { progresso, proximosDoPrazo, registosEfetivos, sequencia, periodoAtivo } from '@/lib/domain/goals';
+import { addDays, diffDays, startOfWeek } from '@/lib/domain/dates';
 import { hojeISO } from '@/lib/hoje';
+import { Anel, CalendarioAtividade, Cartao, GraficoBarras, GraficoLinha, Metrica, Segmentado, Vazio } from '@/components/ui';
+import type { Tom } from '@/components/ui';
+import { IconeAlvo, IconeCalendario, IconeChama, IconeCheck, IconeGrafico, IconeRelogio, IconeTendencia } from '@/components/icones';
+
+const CURTO: Record<string, string> = {
+  saude: 'Saúde',
+  financas: 'Finanças',
+  desenvolvimento: 'Carreira',
+  formacao: 'Formação',
+  viagens: 'Viagens',
+  projetos: 'Projetos',
+};
+const TOM_MODULO: Record<string, Tom> = {
+  saude: 'verde',
+  financas: 'azul',
+  desenvolvimento: 'roxo',
+  formacao: 'laranja',
+  viagens: 'azul',
+  projetos: 'roxo',
+};
+
+const diaCurto = (iso: string) => new Date(`${iso}T12:00:00`).toLocaleDateString('pt-PT', { day: 'numeric', month: 'short' }).replace('.', '');
+const freqTexto = (f?: string) => FREQUENCIAS.find((x) => x.value === f)?.label.split(' ')[0].toLowerCase() ?? '';
+const fmt = (n: number) => n.toLocaleString('pt-PT', { maximumFractionDigits: 2 });
 
 export default function Dashboard() {
   const { dados, erro } = useDados();
-  if (erro) return <p className="erro">{erro}</p>;
-  if (!dados) return <p className="text-[var(--muted)]">A carregar…</p>;
+  const [filtro, setFiltro] = useState<string>('todos');
+  // A data só é lida no navegador, depois de os dados carregarem (nunca durante a pré-renderização).
+  const hoje = dados ? hojeISO() : '';
 
-  const hoje = hojeISO();
-  const ativos = dados.goals.filter((g) => !g.arquivado_em);
-  const estados = ativos.map((g) => ({
-    goal: g,
-    p: progresso(g, dados.periods.filter((x) => x.goal_id === g.id), dados.entries.filter((e) => e.goal_id === g.id), hoje),
-  }));
-  const comPeriodo = estados.filter((x) => !x.p.semPeriodo);
-  const media = comPeriodo.length ? Math.round(comPeriodo.reduce((s, x) => s + x.p.percentagem, 0) / comPeriodo.length) : null;
-  const concluidos = estados.filter((x) => estado(x.p) === 'Concluída').length;
-  const proximos = proximosDoPrazo(ativos, dados.periods, hoje, 60);
-  const inicioSemana = startOfWeek(hoje);
-  const diasSemana = Array.from({ length: 7 }, (_, i) => {
-    const dia = addDays(inicioSemana, i);
-    const registos = registosEfetivos(dados.entries).filter((e) => e.data === dia).length;
-    return { dia, registos };
-  });
-  const data = new Date(`${hoje}T12:00:00`).toLocaleDateString('pt-PT', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+  const vista = useMemo(() => {
+    if (!dados || !hoje) return null;
+    const ativos = dados.goals.filter((g) => !g.arquivado_em);
+    const modulosPresentes = MODULOS.filter((m) => ativos.some((g) => g.modulo === m.key));
+    const goals = filtro === 'todos' ? ativos : ativos.filter((g) => g.modulo === filtro);
+    const ids = new Set(goals.map((g) => g.id));
+    const entries = registosEfetivos(dados.entries).filter((e) => ids.has(e.goal_id));
+
+    const linhas = goals.map((g) => {
+      const p = progresso(g, dados.periods.filter((x) => x.goal_id === g.id), dados.entries.filter((e) => e.goal_id === g.id), hoje);
+      const periodo = periodoAtivo(dados.periods, g.id, hoje);
+      return { goal: g, p, freq: periodo?.frequencia };
+    });
+    const comPeriodo = linhas.filter((l) => !l.p.semPeriodo);
+    const media = comPeriodo.length ? Math.round(comPeriodo.reduce((s, l) => s + l.p.percentagem, 0) / comPeriodo.length) : null;
+    const concluidos = linhas.filter((l) => l.p.cumprido).length;
+    const proximos = proximosDoPrazo(goals, dados.periods, hoje, 60);
+
+    // atividade
+    const contagens = new Map<string, number>();
+    for (const e of entries) contagens.set(e.data, (contagens.get(e.data) ?? 0) + 1);
+    const diasPositivos = new Set(entries.filter((e) => e.valor > 0).map((e) => e.data));
+    const seq = sequencia(diasPositivos, hoje);
+    const inicio90 = addDays(hoje, -89);
+    const dias90 = [...contagens.keys()].filter((d) => d >= inicio90 && d <= hoje).length;
+
+    // evolução: registos por dia nos últimos 30 dias, suavizados com média móvel de 7 dias
+    const porDia = (d: string) => contagens.get(d) ?? 0;
+    const evolucao = Array.from({ length: 30 }, (_, i) => {
+      const d = addDays(hoje, i - 29);
+      const janela7 = Array.from({ length: 7 }, (_, k) => porDia(addDays(d, -k)));
+      return { rotulo: diaCurto(d), valor: janela7.reduce((s, v) => s + v, 0) / 7 };
+    });
+    const total30 = Array.from({ length: 30 }, (_, i) => porDia(addDays(hoje, i - 29))).reduce((s, v) => s + v, 0);
+
+    // registos por semana: últimas 8 semanas
+    const semanaAtual = startOfWeek(hoje);
+    const semanas = Array.from({ length: 8 }, (_, i) => {
+      const ini = addDays(semanaAtual, (i - 7) * 7);
+      const fim = addDays(ini, 6);
+      const valor = entries.filter((e) => e.data >= ini && e.data <= fim).length;
+      return { rotulo: i === 7 ? 'Esta' : diaCurto(ini), valor };
+    });
+
+    return { ativos, modulosPresentes, goals, linhas, media, concluidos, proximos, contagens, seq, dias90, evolucao, total30, semanas };
+  }, [dados, filtro, hoje]);
+
+  if (erro) return <p className="erro">{erro}</p>;
+  if (!dados || !vista) return <p className="p-2 text-[var(--muted)]">A carregar…</p>;
+
+  const data = new Date(`${hoje}T12:00:00`).toLocaleDateString('pt-PT', { weekday: 'long', day: 'numeric', month: 'long' });
+
+  const cabecalho = (
+    <header className="mb-5">
+      <p className="text-[13px] font-semibold uppercase tracking-wide text-[var(--muted)]">{data}</p>
+      <h1 className="titulo-ecra mt-1">Dashboard</h1>
+    </header>
+  );
+
+  if (vista.ativos.length === 0) {
+    return (
+      <div>
+        {cabecalho}
+        <Cartao>
+          <Vazio icone={<IconeAlvo tamanho={36} />} texto="Ainda não há objetivos. Comece por criar os seus objetivos para 2027.">
+            <Link href="/definicoes/objetivos" className="btn mt-3 inline-flex items-center">
+              Criar objetivos
+            </Link>
+          </Vazio>
+        </Cartao>
+      </div>
+    );
+  }
+
+  const opcoes = [{ valor: 'todos', rotulo: 'Todos' }, ...vista.modulosPresentes.map((m) => ({ valor: m.key, rotulo: CURTO[m.key] ?? m.nome }))];
+  const nomeFiltro = filtro === 'todos' ? 'todas as áreas' : (MODULOS.find((m) => m.key === filtro)?.nome ?? '').toLowerCase();
 
   return (
-    <div className="flex flex-col gap-4">
-      <header>
-        <h1 className="text-3xl font-bold tracking-tight">Dashboard</h1>
-        <p className="capitalize text-[var(--muted)]">{data}</p>
-      </header>
+    <div>
+      {cabecalho}
 
-      {ativos.length === 0 ? (
-        <div className="glass p-6">
-          <p className="text-[var(--muted)]">Ainda não há objetivos. Comece por criar os seus objetivos anuais.</p>
-          <Link href="/definicoes/objetivos" className="btn mt-4 inline-flex">Criar objetivos</Link>
+      {opcoes.length > 2 && (
+        <div className="mb-5">
+          <Segmentado rotulo="Filtrar por área" opcoes={opcoes} valor={filtro} onChange={setFiltro} />
         </div>
-      ) : (
-        <>
-          <section className="grid grid-cols-2 gap-3 md:grid-cols-4">
-            <Kpi valor={String(ativos.length)} rotulo="Objetivos ativos" />
-            <Kpi valor={String(concluidos)} rotulo="Concluídos nesta janela" tom="verde" />
-            <div className="glass flex items-center gap-3 p-4">
-              <Anel percentagem={media ?? 0} />
-              <div>
-                <div className="font-mono text-xl font-semibold">{media === null ? '—' : `${media}%`}</div>
-                <div className="text-xs text-[var(--muted)]">Progresso médio (janela atual)</div>
-              </div>
-            </div>
-            <Kpi valor={String(proximos.length)} rotulo="Prazo nos próximos 60 dias" tom="laranja" />
-          </section>
-
-          <section className="glass p-5">
-            <h2 className="mb-3 font-semibold">Esta semana</h2>
-            <div className="grid grid-cols-7 gap-2">
-              {diasSemana.map(({ dia, registos }) => {
-                const hojeDia = dia === hoje;
-                return (
-                  <div
-                    key={dia}
-                    className={`flex flex-col items-center gap-1 rounded-xl border p-2 ${hojeDia ? 'border-[var(--g1)] bg-white/[0.04]' : 'border-[var(--line)]'}`}
-                  >
-                    <span className="text-[11px] uppercase text-[var(--muted)]">
-                      {new Date(`${dia}T12:00:00`).toLocaleDateString('pt-PT', { weekday: 'short' }).replace('.', '')}
-                    </span>
-                    <span className="font-mono text-lg font-semibold">{registos}</span>
-                    <span className="text-[10px] text-[var(--muted)]">{registos === 1 ? 'registo' : 'registos'}</span>
-                  </div>
-                );
-              })}
-            </div>
-          </section>
-
-          <section className="glass p-5">
-            <h2 className="mb-3 font-semibold">Progresso desta janela</h2>
-            <ul className="flex flex-col gap-3">
-              {estados.map(({ goal, p }) => {
-                const concluido = !p.semPeriodo && p.percentagem >= 100;
-                return (
-                  <li key={goal.id}>
-                    <div className="mb-1 flex justify-between gap-2 text-sm">
-                      <span className="truncate">{goal.titulo}</span>
-                      <span className="shrink-0 font-mono text-[var(--muted)]">
-                        {p.semPeriodo ? 'sem período' : `${p.realizado}/${p.alvo} ${goal.unidade} · ${p.percentagem}%`}
-                      </span>
-                    </div>
-                    <div className="barra">
-                      <div
-                        style={{ width: `${p.semPeriodo ? 0 : Math.min(p.percentagem, 100)}%`, background: concluido ? 'var(--ok)' : 'var(--g1)' }}
-                      />
-                    </div>
-                  </li>
-                );
-              })}
-            </ul>
-          </section>
-
-          <section className="glass p-5">
-            <h2 className="mb-3 font-semibold">Objetivos próximos do prazo</h2>
-            {proximos.length === 0 ? (
-              <p className="text-sm text-[var(--muted)]">Nenhum objetivo com prazo nos próximos 60 dias.</p>
-            ) : (
-              <ul className="flex flex-col gap-2 text-sm">
-                {proximos.map((g) => (
-                  <li key={g.id} className="flex justify-between gap-2">
-                    <span className="truncate">{g.titulo}</span>
-                    <span className="tag">{g.data_fim}</span>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </section>
-        </>
       )}
 
-      <section className="glass p-5">
-        <h2 className="mb-3 font-semibold">Módulos</h2>
-        <p className="text-sm text-[var(--muted)]">
-          Património líquido, hábitos, tarefas e evolução mensal aparecem aqui quando os módulos forem implementados (fases 2 e 3). Não são mostrados valores de exemplo.
-        </p>
-        <p className="mt-2 text-xs text-[var(--muted)]">{MODULOS.length} áreas previstas na estrutura de objetivos.</p>
-      </section>
+      <div className="flex flex-col gap-4">
+        {/* Resumo */}
+        <Cartao titulo="Resumo" subtitulo={`Janela atual de cada objetivo, em ${nomeFiltro}`}>
+          <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+            <Metrica valor={String(vista.goals.length)} rotulo="Objetivos" detalhe="ativos" icone={<IconeAlvo tamanho={34} />} />
+            <Metrica valor={String(vista.concluidos)} rotulo="Concluídos" detalhe="nesta janela" tom="verde" icone={<IconeCheck tamanho={34} />} />
+            <Metrica valor={vista.media === null ? '—' : `${vista.media}%`} rotulo="Progresso médio" detalhe="janela atual" tom="azul" icone={<IconeTendencia tamanho={34} />} />
+            <Metrica valor={String(vista.proximos.length)} rotulo="Prazos" detalhe="próximos 60 dias" tom="laranja" icone={<IconeRelogio tamanho={34} />} />
+          </div>
+        </Cartao>
+
+        <div className="grid gap-4 lg:grid-cols-2">
+          {/* Atividade */}
+          <Cartao titulo="Atividade" subtitulo="Dias com registos">
+            <CalendarioAtividade contagens={vista.contagens} hoje={hoje} />
+            <div className="mt-5 grid grid-cols-2 gap-3">
+              <div className="bloco flex items-center gap-3 p-3.5">
+                <span className="text-[var(--laranja)] opacity-80"><IconeChama tamanho={22} /></span>
+                <div>
+                  <div className="numero text-[22px] font-semibold leading-none">{vista.seq}</div>
+                  <div className="etiqueta mt-1">{vista.seq === 1 ? 'dia seguido' : 'dias seguidos'}</div>
+                </div>
+              </div>
+              <div className="bloco flex items-center gap-3 p-3.5">
+                <span className="text-[var(--azul)] opacity-80"><IconeCalendario tamanho={22} /></span>
+                <div>
+                  <div className="numero text-[22px] font-semibold leading-none">
+                    {vista.dias90}
+                    <span className="text-[15px] font-medium text-[var(--muted)]">/90</span>
+                  </div>
+                  <div className="etiqueta mt-1">dias ativos</div>
+                </div>
+              </div>
+            </div>
+          </Cartao>
+
+          {/* Evolução */}
+          <Cartao
+            titulo="Evolução"
+            subtitulo="Registos por dia (média de 7 dias), últimos 30 dias"
+            acao={vista.total30 > 0 ? <span className="tag">{vista.total30} registos</span> : undefined}
+            className="flex flex-col"
+          >
+            {vista.total30 > 0 ? (
+              <GraficoLinha pontos={vista.evolucao} tom="azul" decimais={1} className="flex-1" />
+            ) : (
+              <Vazio icone={<IconeGrafico tamanho={32} />} texto="Ainda não há registos nos últimos 30 dias." />
+            )}
+          </Cartao>
+
+          {/* Objetivos */}
+          <Cartao titulo="Objetivos" subtitulo="Progresso na janela atual">
+            <ul className="flex flex-col gap-2">
+              {vista.linhas.map(({ goal, p, freq }) => (
+                <LinhaObjetivo key={goal.id} goal={goal} percentagem={p.percentagem} realizado={p.realizado} alvo={p.alvo} semPeriodo={p.semPeriodo} cumprido={p.cumprido} freq={freq} />
+              ))}
+            </ul>
+          </Cartao>
+
+          <div className="flex flex-col gap-4">
+            {/* Registos por semana */}
+            <Cartao titulo="Por semana" subtitulo="Registos nas últimas 8 semanas">
+              {vista.semanas.some((s) => s.valor > 0) ? (
+                <GraficoBarras pontos={vista.semanas} tom="roxo" />
+              ) : (
+                <Vazio icone={<IconeGrafico tamanho={32} />} texto="Sem registos nas últimas 8 semanas." />
+              )}
+            </Cartao>
+
+            {/* Próximos prazos */}
+            <Cartao titulo="Próximos prazos" subtitulo="Nos próximos 60 dias">
+              {vista.proximos.length === 0 ? (
+                <Vazio icone={<IconeRelogio tamanho={30} />} texto="Nenhum prazo nos próximos 60 dias." />
+              ) : (
+                <ul className="flex flex-col gap-2">
+                  {vista.proximos.map((g) => {
+                    const faltam = g.data_fim ? diffDays(hoje, g.data_fim) : null;
+                    return (
+                      <li key={g.id} className="bloco flex items-center justify-between gap-3 px-4 py-3">
+                        <span className="truncate text-[15px]">{g.titulo}</span>
+                        <span className="tag shrink-0" style={{ background: 'var(--laranja-fundo)', color: 'var(--laranja)' }}>
+                          {faltam === null ? '—' : faltam === 0 ? 'hoje' : `${faltam} ${faltam === 1 ? 'dia' : 'dias'}`}
+                        </span>
+                      </li>
+                    );
+                  })}
+                </ul>
+              )}
+            </Cartao>
+          </div>
+        </div>
+      </div>
     </div>
   );
 }
 
-const TONS = {
-  neutro: { fundo: 'bg-[#3c3c3c]', valor: 'text-[var(--ink)]', rotulo: 'text-[var(--muted)]' },
-  verde: { fundo: 'bg-[#1c2a3a]', valor: 'text-[var(--ok)]', rotulo: 'text-[var(--ok)]' },
-  laranja: { fundo: 'bg-[#3e342b]', valor: 'text-[var(--aviso)]', rotulo: 'text-[var(--aviso)]' },
-  magenta: { fundo: 'bg-[#4c2753]', valor: 'text-[var(--magenta)]', rotulo: 'text-[var(--magenta)]' },
-} as const;
-
-function Kpi({ valor, rotulo, tom = 'neutro' }: { valor: string; rotulo: string; tom?: keyof typeof TONS }) {
-  const t = TONS[tom];
+function LinhaObjetivo({
+  goal,
+  percentagem,
+  realizado,
+  alvo,
+  semPeriodo,
+  cumprido,
+  freq,
+}: {
+  goal: Goal;
+  percentagem: number;
+  realizado: number;
+  alvo: number;
+  semPeriodo: boolean;
+  cumprido: boolean;
+  freq?: string;
+}) {
+  const tom: Tom = cumprido ? 'verde' : TOM_MODULO[goal.modulo] ?? 'azul';
   return (
-    <div className={`rounded-[20px] p-4 ${t.fundo}`}>
-      <div className={`font-mono text-3xl font-bold ${t.valor}`}>{valor}</div>
-      <div className={`mt-1 text-xs ${t.rotulo}`}>{rotulo}</div>
-    </div>
-  );
-}
-
-function Anel({ percentagem }: { percentagem: number }) {
-  const raio = 26;
-  const perimetro = 2 * Math.PI * raio;
-  const valor = Math.max(0, Math.min(percentagem, 100));
-  return (
-    <svg width="64" height="64" viewBox="0 0 64 64" role="img" aria-label={`${valor}%`} className="shrink-0">
-      <circle cx="32" cy="32" r={raio} fill="none" stroke="#3c3c3c" strokeWidth="6" />
-      <circle
-        cx="32"
-        cy="32"
-        r={raio}
-        fill="none"
-        stroke="var(--ok)"
-        strokeWidth="6"
-        strokeLinecap="round"
-        strokeDasharray={perimetro}
-        strokeDashoffset={perimetro * (1 - valor / 100)}
-        transform="rotate(-90 32 32)"
-      />
-    </svg>
+    <li className="bloco flex items-center gap-3.5 px-3.5 py-3">
+      <Anel percentagem={semPeriodo ? 0 : percentagem} tamanho={46} espessura={5} tom={tom}>
+        <span className="numero text-[11px] font-semibold">{semPeriodo ? '—' : `${Math.round(percentagem)}%`}</span>
+      </Anel>
+      <div className="min-w-0 flex-1">
+        <div className="truncate text-[15px] font-medium">{goal.titulo}</div>
+        <div className="etiqueta mt-0.5 truncate">
+          {CURTO[goal.modulo] ?? goal.modulo}
+          {freq ? ` · ${freqTexto(freq)}` : ''}
+        </div>
+      </div>
+      <div className="numero shrink-0 text-right text-[14px] text-[var(--muted)]">
+        {semPeriodo ? 'sem período' : `${fmt(realizado)}/${fmt(alvo)}`}
+        {!semPeriodo && goal.unidade && <div className="text-[11px] text-[var(--muted-2)]">{goal.unidade}</div>}
+      </div>
+    </li>
   );
 }

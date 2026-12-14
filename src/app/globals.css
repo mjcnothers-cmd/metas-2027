@@ -1,90 +1,156 @@
 @import "tailwindcss";
 
+/* ---------- Tokens (Dark Mode premium) ---------- */
 :root {
-  --bg: #161417;
-  --card: #29292b;
-  --ink: #f5f5f7;
-  --muted: #8e8e93;
+  /* superfícies */
+  --bg: #111113;
+  --card: #272729;
+  --surface: #313134;        /* superfície secundária (blocos dentro de cartões, campos) */
+  --surface-2: #3a3a3d;      /* realces, estados ativos */
   --line: rgba(255, 255, 255, 0.06);
-  --g1: #1f8bd6;
-  --g2: #1f8bd6;
-  --g3: #1f8bd6;
-  --ok: #1f8bd6;
-  --bad: #ff453a;
-  --info: #1f8bd6;
-  --aviso: #ef9235;
-  --magenta: #c83ade;
+
+  /* texto */
+  --ink: #f5f5f7;
+  --muted: #98989f;
+  --muted-2: #6c6c72;
+
+  /* destaques (saturação moderada) */
+  --azul: #4f9ee8;
+  --verde: #5fc48c;
+  --laranja: #efa04f;
+  --roxo: #a98bf0;
+  --vermelho: #f2675f;
+
+  /* fundos subtis por categoria */
+  --azul-fundo: rgba(79, 158, 232, 0.14);
+  --verde-fundo: rgba(95, 196, 140, 0.14);
+  --laranja-fundo: rgba(239, 160, 79, 0.15);
+  --roxo-fundo: rgba(169, 139, 240, 0.15);
+
+  /* aliases usados noutros ecrãs */
+  --g1: var(--azul);
+  --g2: var(--azul);
+  --g3: var(--azul);
+  --ok: var(--verde);
+  --bad: var(--vermelho);
+  --info: var(--azul);
+  --aviso: var(--laranja);
+  --magenta: var(--roxo);
+
+  --raio: 24px;
+  --raio-sm: 16px;
 }
 
-html { -webkit-text-size-adjust: 100%; }
-/* iPhone: afasta o conteúdo do notch, da ilha dinâmica e da barra inferior */
-body {
-  padding-top: env(safe-area-inset-top);
-  padding-right: env(safe-area-inset-right);
-  padding-bottom: env(safe-area-inset-bottom);
-  padding-left: env(safe-area-inset-left);
-}
+html { -webkit-text-size-adjust: 100%; color-scheme: dark; }
 body {
   margin: 0;
   min-height: 100vh;
   color: var(--ink);
   background: var(--bg);
-  font-family: "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", system-ui, "Segoe UI", Roboto, Arial, sans-serif;
   font-size: 16px; /* evita zoom automático no Safari ao focar campos */
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+  /* iPhone: afasta o conteúdo do notch, da ilha dinâmica e das margens laterais */
+  padding-top: env(safe-area-inset-top);
+  padding-right: env(safe-area-inset-right);
+  padding-left: env(safe-area-inset-left);
 }
 
 @layer components {
-  .glass {
+  /* ---------- Superfícies ---------- */
+  .glass,
+  .cartao {
     background: var(--card);
-    border: 1px solid var(--line);
-    border-radius: 20px;
+    border-radius: var(--raio);
   }
-  .btn {
-    min-height: 44px;
-    padding: 10px 16px;
-    border-radius: 10px;
-    font-weight: 600;
-    color: #fff;
-    background: var(--g1);
-    transition: transform 0.15s, box-shadow 0.2s;
+  .bloco {
+    background: var(--surface);
+    border-radius: var(--raio-sm);
+  }
+
+  /* ---------- Tipografia ---------- */
+  .titulo-ecra { font-size: 34px; line-height: 1.1; font-weight: 700; letter-spacing: -0.02em; }
+  .titulo-cartao { font-size: 20px; line-height: 1.2; font-weight: 600; letter-spacing: -0.01em; }
+  .subtitulo { font-size: 14px; color: var(--muted); }
+  .numero { font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+  .etiqueta { font-size: 12px; color: var(--muted); }
+
+  /* ---------- Controlo segmentado ---------- */
+  .segmentado {
+    display: flex;
+    gap: 2px;
+    padding: 3px;
+    border-radius: 14px;
+    background: #1d1d20;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .segmentado::-webkit-scrollbar { display: none; }
+  .segmento {
+    flex: 1 0 auto;
+    min-height: 36px;
+    padding: 6px 14px;
+    border-radius: 11px;
+    font-size: 14px;
+    font-weight: 500;
+    white-space: nowrap;
+    transition: background 0.2s, color 0.2s;
     cursor: pointer;
   }
-  .btn:hover { transform: translateY(-1px); }
+  .segmento[aria-pressed="true"] { background: var(--surface-2); color: var(--ink); box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35); }
+  .segmento[aria-pressed="false"] { color: #d1d1d6; }
+
+  /* ---------- Botões ---------- */
+  .btn {
+    min-height: 44px;
+    padding: 10px 18px;
+    border-radius: 14px;
+    font-weight: 600;
+    color: #fff;
+    background: var(--azul);
+    transition: transform 0.15s, opacity 0.2s;
+    cursor: pointer;
+  }
   .btn:active { transform: scale(0.97); }
   .btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
   .btn-ghost {
     min-height: 44px;
-    padding: 10px 14px;
-    border-radius: 12px;
-    border: 1px solid var(--line);
-    background: #3c3c3c;
+    padding: 10px 16px;
+    border-radius: 14px;
+    background: var(--surface);
     color: var(--ink);
     cursor: pointer;
+    transition: background 0.2s;
   }
-  .btn-ghost:hover { border-color: var(--g2); }
-  .btn-perigo { color: var(--bad); }
+  .btn-ghost:hover { background: var(--surface-2); }
+  .btn-perigo { color: var(--vermelho); }
+
+  /* ---------- Formulários ---------- */
   .campo {
     min-height: 44px;
     width: 100%;
-    padding: 9px 12px;
+    padding: 10px 14px;
     border-radius: 12px;
-    border: 1px solid var(--line);
-    background: #3c3c3c;
+    border: 1px solid transparent;
+    background: var(--surface);
     color: var(--ink);
     outline: none;
   }
-  .campo:focus { border-color: var(--g2); }
-  .campo option { background: #3c3c3c; }
-  .etiqueta { font-size: 12px; color: var(--muted); }
+  .campo:focus { border-color: var(--azul); }
+  .campo option { background: var(--surface); }
+
+  /* ---------- Pequenos elementos ---------- */
   .tag {
     font-size: 12px;
-    padding: 3px 9px;
+    padding: 4px 10px;
     border-radius: 99px;
-    background: #3c3c3c;
+    background: var(--surface);
     color: var(--muted);
     white-space: nowrap;
+    font-variant-numeric: tabular-nums;
   }
-  .barra { height: 6px; border-radius: 99px; background: #3c3c3c; overflow: hidden; }
-  .barra > div { height: 100%; border-radius: 99px; background: var(--ok); transition: width 0.5s ease; }
-  .erro { color: var(--bad); font-size: 14px; }
+  .barra { height: 6px; border-radius: 99px; background: var(--surface-2); overflow: hidden; }
+  .barra > div { height: 100%; border-radius: 99px; background: var(--azul); transition: width 0.5s ease; }
+  .erro { color: var(--vermelho); font-size: 14px; }
 }
