@@ -25,7 +25,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
     <div className="mx-auto grid min-h-screen max-w-[1400px] grid-cols-1 gap-4 p-3 md:grid-cols-[220px_minmax(0,1fr)] md:p-4">
       <aside className="glass sticky top-4 flex h-fit flex-col gap-1 p-3 md:h-[calc(100vh-2rem)]">
         <div className="flex items-center gap-3 px-2 pb-4 pt-2">
-          <div className="grid h-10 w-10 place-items-center rounded-xl bg-gradient-to-br from-[#3b82f6] via-[#2563eb] to-[#60a5fa] font-bold shadow-[0_0_22px_rgba(59,130,246,.5)]">M</div>
+          <div className="grid h-10 w-10 place-items-center rounded-xl bg-gradient-to-br from-[#4f7cff] via-[#8b5cf6] to-[#a855f7] font-bold shadow-[0_0_22px_rgba(139,92,246,.5)]">M</div>
           <div>
             <div className="font-semibold">Metas 2027</div>
             <div className="text-xs text-[var(--muted)]">Gestão pessoal</div>
@@ -41,7 +41,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
                 aria-current={ativo ? 'page' : undefined}
                 className={`flex min-h-11 shrink-0 items-center gap-3 rounded-xl px-3 py-2 text-sm transition-all hover:translate-x-0.5 ${
                   ativo
-                    ? 'bg-gradient-to-r from-[#3b82f6]/40 to-[#60a5fa]/25 text-white shadow-[0_0_18px_rgba(59,130,246,.35)] ring-1 ring-[#60a5fa]/50'
+                    ? 'bg-gradient-to-r from-[#4f7cff]/35 to-[#a855f7]/25 text-white shadow-[0_0_18px_rgba(139,92,246,.35)] ring-1 ring-[#a855f7]/50'
                     : 'text-[var(--muted)] hover:bg-white/5 hover:text-[var(--ink)]'
                 }`}
               >

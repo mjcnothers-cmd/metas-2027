@@ -91,7 +91,7 @@ export default function Dashboard() {
 function Kpi({ valor, rotulo }: { valor: string; rotulo: string }) {
   return (
     <div className="glass p-4">
-      <div className="text-2xl font-semibold text-[#93c5fd]">{valor}</div>
+      <div className="text-2xl font-semibold text-[#c9a8ff]">{valor}</div>
       <div className="text-xs text-[var(--muted)]">{rotulo}</div>
     </div>
   );

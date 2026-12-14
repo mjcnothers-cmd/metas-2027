@@ -7,7 +7,7 @@ export default function Page() {
   return (
     <div className="flex flex-col gap-4">
       <h1 className="text-2xl font-semibold">Definições</h1>
-      <Link href="/definicoes/objetivos" className="glass flex items-center justify-between p-5 hover:border-[#60a5fa]/50">
+      <Link href="/definicoes/objetivos" className="glass flex items-center justify-between p-5 hover:border-[#a855f7]/40">
         <div>
           <div className="font-semibold">Objetivos e metas</div>
           <div className="text-sm text-[var(--muted)]">Criar, editar, arquivar e alterar metas por período</div>
