@@ -33,7 +33,7 @@ export default function Dashboard() {
   return (
     <div className="flex flex-col gap-4">
       <header>
-        <h1 className="text-2xl font-semibold">Dashboard</h1>
+        <h1 className="text-3xl font-bold tracking-tight">Dashboard</h1>
         <p className="capitalize text-[var(--muted)]">{data}</p>
       </header>
 
@@ -46,7 +46,7 @@ export default function Dashboard() {
         <>
           <section className="grid grid-cols-2 gap-3 md:grid-cols-4">
             <Kpi valor={String(ativos.length)} rotulo="Objetivos ativos" />
-            <Kpi valor={String(concluidos)} rotulo="Concluídos nesta janela" cor="text-[var(--ok)]" />
+            <Kpi valor={String(concluidos)} rotulo="Concluídos nesta janela" tom="verde" />
             <div className="glass flex items-center gap-3 p-4">
               <Anel percentagem={media ?? 0} />
               <div>
@@ -54,7 +54,7 @@ export default function Dashboard() {
                 <div className="text-xs text-[var(--muted)]">Progresso médio (janela atual)</div>
               </div>
             </div>
-            <Kpi valor={String(proximos.length)} rotulo="Prazo nos próximos 60 dias" />
+            <Kpi valor={String(proximos.length)} rotulo="Prazo nos próximos 60 dias" tom="laranja" />
           </section>
 
           <section className="glass p-5">
@@ -131,11 +131,19 @@ export default function Dashboard() {
   );
 }
 
-function Kpi({ valor, rotulo, cor = 'text-[var(--ink)]' }: { valor: string; rotulo: string; cor?: string }) {
+const TONS = {
+  neutro: { fundo: 'bg-[#2a2a2d]', valor: 'text-[var(--ink)]', rotulo: 'text-[var(--muted)]' },
+  verde: { fundo: 'bg-[#1e3a28]', valor: 'text-[var(--ok)]', rotulo: 'text-[var(--ok)]' },
+  laranja: { fundo: 'bg-[#3d2c17]', valor: 'text-[var(--aviso)]', rotulo: 'text-[var(--aviso)]' },
+  magenta: { fundo: 'bg-[#3a1f3d]', valor: 'text-[var(--magenta)]', rotulo: 'text-[var(--magenta)]' },
+} as const;
+
+function Kpi({ valor, rotulo, tom = 'neutro' }: { valor: string; rotulo: string; tom?: keyof typeof TONS }) {
+  const t = TONS[tom];
   return (
-    <div className="glass p-4">
-      <div className={`font-mono text-2xl font-semibold ${cor}`}>{valor}</div>
-      <div className="text-xs text-[var(--muted)]">{rotulo}</div>
+    <div className={`rounded-[20px] p-4 ${t.fundo}`}>
+      <div className={`font-mono text-3xl font-bold ${t.valor}`}>{valor}</div>
+      <div className={`mt-1 text-xs ${t.rotulo}`}>{rotulo}</div>
     </div>
   );
 }
@@ -146,7 +154,7 @@ function Anel({ percentagem }: { percentagem: number }) {
   const valor = Math.max(0, Math.min(percentagem, 100));
   return (
     <svg width="64" height="64" viewBox="0 0 64 64" role="img" aria-label={`${valor}%`} className="shrink-0">
-      <circle cx="32" cy="32" r={raio} fill="none" stroke="#24242b" strokeWidth="6" />
+      <circle cx="32" cy="32" r={raio} fill="none" stroke="#3a3a3d" strokeWidth="6" />
       <circle
         cx="32"
         cy="32"

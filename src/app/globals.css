@@ -1,18 +1,19 @@
 @import "tailwindcss";
 
 :root {
-  --bg: #0a0a0c;
-  --card: #111114;
-  --ink: #f2f2f5;
-  --muted: #8b8b96;
-  --line: #24242b;
-  --g1: #8b5cf6;
-  --g2: #8b5cf6;
-  --g3: #a78bfa;
-  --ok: #34d399;
-  --bad: #f87171;
-  --info: #22d3ee;
-  --aviso: #f5b041;
+  --bg: #161618;
+  --card: #2a2a2d;
+  --ink: #f5f5f7;
+  --muted: #98989f;
+  --line: rgba(255, 255, 255, 0.06);
+  --g1: #0a84ff;
+  --g2: #0a84ff;
+  --g3: #64d2ff;
+  --ok: #30d158;
+  --bad: #ff453a;
+  --info: #64d2ff;
+  --aviso: #ff9f0a;
+  --magenta: #da70d6;
 }
 
 html { -webkit-text-size-adjust: 100%; }
@@ -36,7 +37,7 @@ body {
   .glass {
     background: var(--card);
     border: 1px solid var(--line);
-    border-radius: 14px;
+    border-radius: 20px;
   }
   .btn {
     min-height: 44px;
@@ -56,7 +57,7 @@ body {
     padding: 10px 14px;
     border-radius: 12px;
     border: 1px solid var(--line);
-    background: #17171c;
+    background: #3a3a3d;
     color: var(--ink);
     cursor: pointer;
   }
@@ -68,22 +69,22 @@ body {
     padding: 9px 12px;
     border-radius: 12px;
     border: 1px solid var(--line);
-    background: #17171c;
+    background: #3a3a3d;
     color: var(--ink);
     outline: none;
   }
   .campo:focus { border-color: var(--g2); }
-  .campo option { background: #17171c; }
+  .campo option { background: #3a3a3d; }
   .etiqueta { font-size: 12px; color: var(--muted); }
   .tag {
     font-size: 12px;
     padding: 3px 9px;
     border-radius: 99px;
-    background: #1c1c22;
+    background: #3a3a3d;
     color: var(--muted);
     white-space: nowrap;
   }
-  .barra { height: 6px; border-radius: 99px; background: #1c1c22; overflow: hidden; }
+  .barra { height: 6px; border-radius: 99px; background: #3a3a3d; overflow: hidden; }
   .barra > div { height: 100%; border-radius: 99px; background: var(--ok); transition: width 0.5s ease; }
   .erro { color: var(--bad); font-size: 14px; }
 }
