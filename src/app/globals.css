@@ -16,6 +16,13 @@
 }
 
 html { -webkit-text-size-adjust: 100%; }
+/* iPhone: afasta o conteúdo do notch, da ilha dinâmica e da barra inferior */
+body {
+  padding-top: env(safe-area-inset-top);
+  padding-right: env(safe-area-inset-right);
+  padding-bottom: env(safe-area-inset-bottom);
+  padding-left: env(safe-area-inset-left);
+}
 body {
   margin: 0;
   min-height: 100vh;

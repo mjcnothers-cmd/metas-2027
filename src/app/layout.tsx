@@ -7,13 +7,14 @@ export const metadata: Metadata = {
   description: 'Gestão pessoal de objetivos, finanças, hábitos e projetos.',
   applicationName: 'Metas 2027',
   appleWebApp: { capable: true, title: 'Metas 2027', statusBarStyle: 'black-translucent' },
+  icons: { apple: '/apple-touch-icon.png' },
 };
 
 export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
   viewportFit: 'cover',
-  themeColor: '#080d24',
+  themeColor: '#0a0a0c',
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
