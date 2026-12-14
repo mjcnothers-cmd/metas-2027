@@ -39,23 +39,38 @@ export default function Dashboard() {
         <>
           <section className="grid grid-cols-2 gap-3 md:grid-cols-4">
             <Kpi valor={String(ativos.length)} rotulo="Objetivos ativos" />
-            <Kpi valor={String(concluidos)} rotulo="Concluídos nesta janela" />
-            <Kpi valor={media === null ? '—' : `${media}%`} rotulo="Progresso médio (janela atual)" />
+            <Kpi valor={String(concluidos)} rotulo="Concluídos nesta janela" cor="text-[var(--ok)]" />
+            <div className="glass flex items-center gap-3 p-4">
+              <Anel percentagem={media ?? 0} />
+              <div>
+                <div className="font-mono text-xl font-semibold">{media === null ? '—' : `${media}%`}</div>
+                <div className="text-xs text-[var(--muted)]">Progresso médio (janela atual)</div>
+              </div>
+            </div>
             <Kpi valor={String(proximos.length)} rotulo="Prazo nos próximos 60 dias" />
           </section>
 
           <section className="glass p-5">
             <h2 className="mb-3 font-semibold">Progresso desta janela</h2>
             <ul className="flex flex-col gap-3">
-              {estados.map(({ goal, p }) => (
-                <li key={goal.id}>
-                  <div className="mb-1 flex justify-between gap-2 text-sm">
-                    <span className="truncate">{goal.titulo}</span>
-                    <span className="text-[var(--muted)]">{p.semPeriodo ? 'sem período' : `${p.realizado}/${p.alvo} ${goal.unidade}`}</span>
-                  </div>
-                  <div className="barra"><div style={{ width: `${p.semPeriodo ? 0 : p.percentagem}%` }} /></div>
-                </li>
-              ))}
+              {estados.map(({ goal, p }) => {
+                const concluido = !p.semPeriodo && p.percentagem >= 100;
+                return (
+                  <li key={goal.id}>
+                    <div className="mb-1 flex justify-between gap-2 text-sm">
+                      <span className="truncate">{goal.titulo}</span>
+                      <span className="shrink-0 font-mono text-[var(--muted)]">
+                        {p.semPeriodo ? 'sem período' : `${p.realizado}/${p.alvo} ${goal.unidade} · ${p.percentagem}%`}
+                      </span>
+                    </div>
+                    <div className="barra">
+                      <div
+                        style={{ width: `${p.semPeriodo ? 0 : Math.min(p.percentagem, 100)}%`, background: concluido ? 'var(--ok)' : 'var(--g1)' }}
+                      />
+                    </div>
+                  </li>
+                );
+              })}
             </ul>
           </section>
 
@@ -88,11 +103,34 @@ export default function Dashboard() {
   );
 }
 
-function Kpi({ valor, rotulo }: { valor: string; rotulo: string }) {
+function Kpi({ valor, rotulo, cor = 'text-[var(--ink)]' }: { valor: string; rotulo: string; cor?: string }) {
   return (
     <div className="glass p-4">
-      <div className="text-2xl font-semibold text-[#c9a8ff]">{valor}</div>
+      <div className={`font-mono text-2xl font-semibold ${cor}`}>{valor}</div>
       <div className="text-xs text-[var(--muted)]">{rotulo}</div>
     </div>
+  );
+}
+
+function Anel({ percentagem }: { percentagem: number }) {
+  const raio = 26;
+  const perimetro = 2 * Math.PI * raio;
+  const valor = Math.max(0, Math.min(percentagem, 100));
+  return (
+    <svg width="64" height="64" viewBox="0 0 64 64" role="img" aria-label={`${valor}%`} className="shrink-0">
+      <circle cx="32" cy="32" r={raio} fill="none" stroke="#24242b" strokeWidth="6" />
+      <circle
+        cx="32"
+        cy="32"
+        r={raio}
+        fill="none"
+        stroke="var(--ok)"
+        strokeWidth="6"
+        strokeLinecap="round"
+        strokeDasharray={perimetro}
+        strokeDashoffset={perimetro * (1 - valor / 100)}
+        transform="rotate(-90 32 32)"
+      />
+    </svg>
   );
 }
