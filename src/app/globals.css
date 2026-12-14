@@ -1,26 +1,86 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --bg: #080d24;
+  --ink: #e9edfb;
+  --muted: #8a93b3;
+  --line: rgba(255, 255, 255, 0.08);
+  --g1: #4f7cff;
+  --g2: #8b5cf6;
+  --g3: #a855f7;
+  --ok: #34d399;
+  --bad: #f87171;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
-
+html { -webkit-text-size-adjust: 100%; }
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  margin: 0;
+  min-height: 100vh;
+  color: var(--ink);
+  background:
+    radial-gradient(1100px 620px at 85% -12%, rgba(139, 92, 246, 0.2), transparent 60%),
+    radial-gradient(900px 520px at -8% 112%, rgba(79, 124, 255, 0.16), transparent 60%),
+    var(--bg);
+  font-family: "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+  font-size: 16px; /* evita zoom automático no Safari ao focar campos */
+}
+
+@layer components {
+  .glass {
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.075), rgba(255, 255, 255, 0.03));
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  }
+  .btn {
+    min-height: 44px;
+    padding: 10px 16px;
+    border-radius: 12px;
+    font-weight: 600;
+    color: #fff;
+    background: linear-gradient(135deg, var(--g1), var(--g2), var(--g3));
+    box-shadow: 0 6px 18px rgba(139, 92, 246, 0.35);
+    transition: transform 0.15s, box-shadow 0.2s;
+    cursor: pointer;
+  }
+  .btn:hover { transform: translateY(-1px); }
+  .btn:active { transform: scale(0.97); }
+  .btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+  .btn-ghost {
+    min-height: 44px;
+    padding: 10px 14px;
+    border-radius: 12px;
+    border: 1px solid var(--line);
+    background: rgba(255, 255, 255, 0.06);
+    color: var(--ink);
+    cursor: pointer;
+  }
+  .btn-ghost:hover { border-color: var(--g2); }
+  .btn-perigo { color: var(--bad); }
+  .campo {
+    min-height: 44px;
+    width: 100%;
+    padding: 9px 12px;
+    border-radius: 12px;
+    border: 1px solid var(--line);
+    background: rgba(255, 255, 255, 0.06);
+    color: var(--ink);
+    outline: none;
+  }
+  .campo:focus { border-color: var(--g2); box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.2); }
+  .campo option { background: #101738; }
+  .etiqueta { font-size: 12px; color: var(--muted); }
+  .tag {
+    font-size: 12px;
+    padding: 3px 9px;
+    border-radius: 99px;
+    background: rgba(255, 255, 255, 0.07);
+    color: var(--muted);
+    white-space: nowrap;
+  }
+  .barra { height: 8px; border-radius: 99px; background: rgba(255, 255, 255, 0.07); overflow: hidden; }
+  .barra > div { height: 100%; border-radius: 99px; background: linear-gradient(90deg, var(--g1), var(--g2), var(--g3)); transition: width 0.5s ease; }
+  .erro { color: var(--bad); font-size: 14px; }
 }
