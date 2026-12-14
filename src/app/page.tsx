@@ -132,10 +132,10 @@ export default function Dashboard() {
 }
 
 const TONS = {
-  neutro: { fundo: 'bg-[#2a2a2d]', valor: 'text-[var(--ink)]', rotulo: 'text-[var(--muted)]' },
-  verde: { fundo: 'bg-[#1e3a28]', valor: 'text-[var(--ok)]', rotulo: 'text-[var(--ok)]' },
-  laranja: { fundo: 'bg-[#3d2c17]', valor: 'text-[var(--aviso)]', rotulo: 'text-[var(--aviso)]' },
-  magenta: { fundo: 'bg-[#3a1f3d]', valor: 'text-[var(--magenta)]', rotulo: 'text-[var(--magenta)]' },
+  neutro: { fundo: 'bg-[#3c3c3c]', valor: 'text-[var(--ink)]', rotulo: 'text-[var(--muted)]' },
+  verde: { fundo: 'bg-[#1c2a3a]', valor: 'text-[var(--ok)]', rotulo: 'text-[var(--ok)]' },
+  laranja: { fundo: 'bg-[#3e342b]', valor: 'text-[var(--aviso)]', rotulo: 'text-[var(--aviso)]' },
+  magenta: { fundo: 'bg-[#4c2753]', valor: 'text-[var(--magenta)]', rotulo: 'text-[var(--magenta)]' },
 } as const;
 
 function Kpi({ valor, rotulo, tom = 'neutro' }: { valor: string; rotulo: string; tom?: keyof typeof TONS }) {
@@ -154,7 +154,7 @@ function Anel({ percentagem }: { percentagem: number }) {
   const valor = Math.max(0, Math.min(percentagem, 100));
   return (
     <svg width="64" height="64" viewBox="0 0 64 64" role="img" aria-label={`${valor}%`} className="shrink-0">
-      <circle cx="32" cy="32" r={raio} fill="none" stroke="#3a3a3d" strokeWidth="6" />
+      <circle cx="32" cy="32" r={raio} fill="none" stroke="#3c3c3c" strokeWidth="6" />
       <circle
         cx="32"
         cy="32"

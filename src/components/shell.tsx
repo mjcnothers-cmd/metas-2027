@@ -23,9 +23,9 @@ export function Shell({ children }: { children: React.ReactNode }) {
   if (path === '/entrar') return <main className="min-h-screen p-4">{children}</main>;
   return (
     <div className="mx-auto grid min-h-screen max-w-[1400px] grid-cols-1 gap-4 p-3 md:grid-cols-[220px_minmax(0,1fr)] md:p-4">
-      <aside className="glass sticky top-4 flex h-fit flex-col gap-1 p-3 md:h-[calc(100vh-2rem)] bg-[#1c1c1e]">
+      <aside className="glass sticky top-4 flex h-fit flex-col gap-1 p-3 md:h-[calc(100vh-2rem)] bg-[#19181d]">
         <div className="flex items-center gap-3 px-2 pb-4 pt-2">
-          <div className="grid h-10 w-10 place-items-center rounded-xl bg-[#0a84ff] font-bold text-white">M</div>
+          <div className="grid h-10 w-10 place-items-center rounded-xl bg-[#1f8bd6] font-bold text-white">M</div>
           <div>
             <div className="font-semibold">Metas 2027</div>
             <div className="text-xs text-[var(--muted)]">Gestão pessoal</div>
@@ -41,7 +41,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
                 aria-current={ativo ? 'page' : undefined}
                 className={`flex min-h-11 shrink-0 items-center gap-3 rounded-xl px-3 py-2 text-sm transition-all ${
                   ativo
-                    ? 'bg-white/[0.06] text-white shadow-[inset_3px_0_0_#0a84ff]'
+                    ? 'bg-white/[0.06] text-white shadow-[inset_3px_0_0_#1f8bd6]'
                     : 'text-[var(--muted)] hover:bg-white/[0.04] hover:text-[var(--ink)]'
                 }`}
               >
