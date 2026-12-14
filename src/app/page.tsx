@@ -3,7 +3,8 @@
 import Link from 'next/link';
 import { useDados } from '@/components/use-dados';
 import { MODULOS } from '@/lib/types';
-import { estado, progresso, proximosDoPrazo } from '@/lib/domain/goals';
+import { estado, progresso, proximosDoPrazo, registosEfetivos } from '@/lib/domain/goals';
+import { addDays, startOfWeek } from '@/lib/domain/dates';
 import { hojeISO } from '@/lib/hoje';
 
 export default function Dashboard() {
@@ -21,6 +22,12 @@ export default function Dashboard() {
   const media = comPeriodo.length ? Math.round(comPeriodo.reduce((s, x) => s + x.p.percentagem, 0) / comPeriodo.length) : null;
   const concluidos = estados.filter((x) => estado(x.p) === 'Concluída').length;
   const proximos = proximosDoPrazo(ativos, dados.periods, hoje, 60);
+  const inicioSemana = startOfWeek(hoje);
+  const diasSemana = Array.from({ length: 7 }, (_, i) => {
+    const dia = addDays(inicioSemana, i);
+    const registos = registosEfetivos(dados.entries).filter((e) => e.data === dia).length;
+    return { dia, registos };
+  });
   const data = new Date(`${hoje}T12:00:00`).toLocaleDateString('pt-PT', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
 
   return (
@@ -48,6 +55,27 @@ export default function Dashboard() {
               </div>
             </div>
             <Kpi valor={String(proximos.length)} rotulo="Prazo nos próximos 60 dias" />
+          </section>
+
+          <section className="glass p-5">
+            <h2 className="mb-3 font-semibold">Esta semana</h2>
+            <div className="grid grid-cols-7 gap-2">
+              {diasSemana.map(({ dia, registos }) => {
+                const hojeDia = dia === hoje;
+                return (
+                  <div
+                    key={dia}
+                    className={`flex flex-col items-center gap-1 rounded-xl border p-2 ${hojeDia ? 'border-[var(--g1)] bg-white/[0.04]' : 'border-[var(--line)]'}`}
+                  >
+                    <span className="text-[11px] uppercase text-[var(--muted)]">
+                      {new Date(`${dia}T12:00:00`).toLocaleDateString('pt-PT', { weekday: 'short' }).replace('.', '')}
+                    </span>
+                    <span className="font-mono text-lg font-semibold">{registos}</span>
+                    <span className="text-[10px] text-[var(--muted)]">{registos === 1 ? 'registo' : 'registos'}</span>
+                  </div>
+                );
+              })}
+            </div>
           </section>
 
           <section className="glass p-5">
