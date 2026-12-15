@@ -17,6 +17,8 @@ import type {
   PlanoPoupanca,
   Tarefa,
   TarefaFeita,
+  FeriasAno,
+  FeriasPeriodo,
 } from '../types';
 import type { CamposObjetivo, Dados, NovoObjetivo, NovoRegisto, Repo } from './repo';
 import { DADOS_VAZIOS } from './repo';
@@ -339,6 +341,41 @@ export const localRepo: Repo = {
   async arquivarItem(iid, arquivado) {
     const e = ler();
     alterar(e, e.itens, 'itens', iid, { arquivado_em: arquivado ? agora() : null }, 'Registo não encontrado');
+    gravar(e);
+  },
+
+  // ---------- férias ----------
+  async marcarFerias(f) {
+    const e = ler();
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(f.inicio) || !/^\d{4}-\d{2}-\d{2}$/.test(f.fim)) throw new Error('Datas inválidas');
+    if (f.fim < f.inicio) throw new Error('A data de fim tem de ser igual ou posterior ao início');
+    const sobreposto = e.ferias.find((p) => p.inicio <= f.fim && p.fim >= f.inicio);
+    if (sobreposto) throw new Error(`Sobrepõe-se a férias já marcadas (${sobreposto.inicio} a ${sobreposto.fim})`);
+    const linha: FeriasPeriodo = { id: id(), inicio: f.inicio, fim: f.fim, nota: f.nota.trim(), created_at: agora() };
+    e.ferias.push(linha);
+    auditar(e, 'ferias', linha.id, '_criado', null, `${f.inicio} a ${f.fim}`);
+    gravar(e);
+  },
+
+  async eliminarFerias(fid) {
+    const e = ler();
+    const p = e.ferias.find((x) => x.id === fid);
+    if (!p) throw new Error('Período não encontrado');
+    e.ferias = e.ferias.filter((x) => x.id !== fid);
+    auditar(e, 'ferias', fid, '_eliminado', `${p.inicio} a ${p.fim}`, null);
+    gravar(e);
+  },
+
+  async definirDireitoFerias(ano, direito, transitados) {
+    if (!(direito >= 0 && direito <= 60) || !(transitados >= 0 && transitados <= 60)) throw new Error('Indique valores entre 0 e 60 dias');
+    const e = ler();
+    const atual = e.feriasAnos.find((x) => x.ano === ano);
+    if (atual) {
+      alterar(e, e.feriasAnos, 'ferias_anos', atual.id, { direito, transitados }, 'Ano não encontrado');
+    } else {
+      const linha: FeriasAno = { id: id(), ano, direito, transitados, created_at: agora() };
+      e.feriasAnos.push(linha);
+    }
     gravar(e);
   },
 

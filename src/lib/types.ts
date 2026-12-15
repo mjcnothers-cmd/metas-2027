@@ -195,3 +195,21 @@ export interface Item {
   arquivado_em: string | null;
   created_at: string;
 }
+
+// ---------- Férias ----------
+export interface FeriasPeriodo {
+  id: string;
+  inicio: string;
+  fim: string;
+  nota: string;
+  created_at: string;
+}
+
+/** Direito a férias de um ano (dias úteis) e dias transitados do ano anterior. */
+export interface FeriasAno {
+  id: string;
+  ano: number;
+  direito: number;
+  transitados: number;
+  created_at: string;
+}

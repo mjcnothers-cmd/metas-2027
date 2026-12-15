@@ -2,7 +2,7 @@
 import { supabase } from '../supabase/client';
 import type {
   Account, AccountSnapshot, AuditRow, Etf, EtfCotacao, EtfOperacao, Frequencia, Goal, GoalEntry, GoalPeriod,
-  Item, Movimento, PlanoPoupanca, Tarefa, TarefaFeita,
+  Item, Movimento, PlanoPoupanca, Tarefa, TarefaFeita, FeriasAno, FeriasPeriodo,
 } from '../types';
 import type { CamposObjetivo, Dados, NovoObjetivo, NovoRegisto, Repo } from './repo';
 
@@ -36,9 +36,11 @@ export const supabaseRepo: Repo = {
       db.from('tarefas').select('*').order('data', { ascending: true }),
       db.from('tarefas_feitas').select('*'),
       db.from('itens').select('*').order('created_at', { ascending: true }),
+      db.from('ferias').select('*').order('inicio', { ascending: true }),
+      db.from('ferias_anos').select('*'),
     ]);
     for (const x of r) erro(x.error);
-    const [g, p, e, a, ac, sn, tr, et, op, co, pl, ta, tf, it] = r.map((x) => x.data);
+    const [g, p, e, a, ac, sn, tr, et, op, co, pl, ta, tf, it, fe, fa] = r.map((x) => x.data);
     return {
       goals: (g ?? []) as Goal[],
       periods: num<GoalPeriod>(p, ['alvo']),
@@ -54,6 +56,8 @@ export const supabaseRepo: Repo = {
       tarefas: (ta ?? []).map((t) => ({ ...(t as Tarefa), hora: (t as Tarefa).hora ? String((t as Tarefa).hora).slice(0, 5) : null })),
       tarefasFeitas: (tf ?? []) as TarefaFeita[],
       itens: num<Item>(it, ['valor']),
+      ferias: (fe ?? []) as FeriasPeriodo[],
+      feriasAnos: num<FeriasAno>(fa, ['direito', 'transitados']),
     };
   },
 
@@ -167,6 +171,17 @@ export const supabaseRepo: Repo = {
   },
   async arquivarItem(id, arquivado) {
     erro((await supabase().from('itens').update({ arquivado_em: arquivado ? new Date().toISOString() : null }).eq('id', id)).error);
+  },
+
+  // ---------- férias ----------
+  async marcarFerias(f) {
+    erro((await supabase().from('ferias').insert({ inicio: f.inicio, fim: f.fim, nota: f.nota.trim() })).error);
+  },
+  async eliminarFerias(id) {
+    erro((await supabase().from('ferias').delete().eq('id', id)).error);
+  },
+  async definirDireitoFerias(ano, direito, transitados) {
+    erro((await supabase().from('ferias_anos').upsert({ ano, direito, transitados }, { onConflict: 'user_id,ano' })).error);
   },
 
   async getNome() {

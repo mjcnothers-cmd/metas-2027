@@ -4,6 +4,7 @@ import { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useDados } from '@/components/use-dados';
 import { PainelDia } from '@/components/painel-dia';
+import { CartaoExecucaoAno } from './objetivos/objetivos-ano-client';
 import { MODULOS, FREQUENCIAS } from '@/lib/types';
 import type { Goal } from '@/lib/types';
 import { progresso, proximosDoPrazo, registosEfetivos, sequencia, periodoAtivo } from '@/lib/domain/goals';
@@ -138,6 +139,8 @@ export default function Dashboard() {
             <Metrica valor={String(vista.proximos.length)} rotulo="Prazos" detalhe="próximos 60 dias" tom="laranja" icone={<IconeRelogio tamanho={34} />} />
           </div>
         </Cartao>
+
+        <CartaoExecucaoAno dados={dados} hoje={hoje} />
 
         <PainelDia dados={dados} hoje={hoje} recarregar={recarregar} />
 

@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { EntrarGate } from './entrar-gate';
 import {
+  IconeAlvo,
   IconeAviao,
   IconeCalendario,
   IconeCoracao,
@@ -26,6 +27,7 @@ const NAV: Item[] = [
   { href: '/financas', label: 'Finanças pessoais', curto: 'Finanças', Icone: IconeEuro },
   { href: '/saude', label: 'Saúde e hábitos', curto: 'Saúde', Icone: IconeCoracao },
   { href: '/planeador', label: 'Planeador', curto: 'Planeador', Icone: IconeCalendario },
+  { href: '/objetivos', label: 'Objetivos do ano', curto: 'Objetivos', Icone: IconeAlvo },
   { href: '/formacao', label: 'Formação e desenvolvimento', curto: 'Formação', Icone: IconeLivro },
   { href: '/viagens', label: 'Viagens e experiências', curto: 'Viagens', Icone: IconeAviao },
   { href: '/projetos', label: 'Hobbies e projetos', curto: 'Projetos', Icone: IconeEstrela },

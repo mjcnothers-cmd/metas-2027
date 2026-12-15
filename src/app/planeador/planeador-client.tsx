@@ -75,7 +75,7 @@ export function PlaneadorClient() {
       {vista === 'ano' ? (
         <div className="flex flex-col gap-4">
           <SegVista vista={vista} onChange={setVista} />
-          <CalendarioAno dados={dados} hoje={hoje} ocupado={ocupado} onAlternar={(id, data, feita) => executar(`${id}|${data}`, () => repo.marcarTarefa(id, data, feita))} />
+          <CalendarioAno dados={dados} hoje={hoje} ocupado={ocupado} onAlternar={(id, data, feita) => executar(`${id}|${data}`, () => repo.marcarTarefa(id, data, feita))} executar={executar} />
         </div>
       ) : semTarefas ? (
         <Cartao>

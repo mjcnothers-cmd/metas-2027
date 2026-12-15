@@ -23,6 +23,8 @@ import type {
   Recorrencia,
   Tarefa,
   TarefaFeita,
+  FeriasAno,
+  FeriasPeriodo,
 } from '../types';
 
 export interface Dados {
@@ -40,6 +42,8 @@ export interface Dados {
   tarefas: Tarefa[];
   tarefasFeitas: TarefaFeita[];
   itens: Item[];
+  ferias: FeriasPeriodo[];
+  feriasAnos: FeriasAno[];
 }
 
 export const DADOS_VAZIOS: Dados = {
@@ -47,6 +51,7 @@ export const DADOS_VAZIOS: Dados = {
   accounts: [], snapshots: [], movimentos: [],
   etfs: [], etfOperacoes: [], etfCotacoes: [],
   planos: [], tarefas: [], tarefasFeitas: [], itens: [],
+  ferias: [], feriasAnos: [],
 };
 
 export interface NovoObjetivo {
@@ -119,6 +124,8 @@ export interface NovoItem {
   nota: string;
 }
 
+export interface NovasFerias { inicio: string; fim: string; nota: string }
+
 export interface Repo {
   readonly modo: 'supabase' | 'local';
   carregar(): Promise<Dados>;
@@ -160,6 +167,11 @@ export interface Repo {
   criarItem(i: NovoItem): Promise<void>;
   atualizarItem(id: string, campos: Partial<NovoItem>): Promise<void>;
   arquivarItem(id: string, arquivado: boolean): Promise<void>;
+
+  // férias
+  marcarFerias(f: NovasFerias): Promise<void>;
+  eliminarFerias(id: string): Promise<void>;
+  definirDireitoFerias(ano: number, direito: number, transitados: number): Promise<void>;
 
   // perfil
   getNome(): Promise<string>;
