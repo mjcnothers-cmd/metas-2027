@@ -42,7 +42,12 @@ export function DadosClient() {
   }
 
   return (
-    <Cartao titulo="Dados" subtitulo={MODO_LOCAL ? 'Os dados estão guardados só neste navegador. Faça cópias de segurança regularmente.' : 'Os dados estão na sua conta.'}>
+    <Cartao titulo="Dados" subtitulo={MODO_LOCAL ? 'Guardados só neste navegador. Faça cópias de segurança regularmente.' : 'Os dados estão na sua conta.'}>
+      {MODO_LOCAL && (
+        <p className="mb-4 rounded-[14px] bg-[var(--laranja-fundo)] px-4 py-2.5 text-[14px] text-[var(--laranja)]">
+          <strong className="font-semibold">Modo local.</strong> Os dados deste dispositivo não aparecem nos outros (iPhone e iPad têm dados separados).
+        </p>
+      )}
       <div className="flex flex-col gap-2.5">
         <button type="button" className="btn w-full" onClick={exportar}>
           Descarregar cópia de segurança

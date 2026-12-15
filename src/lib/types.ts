@@ -53,8 +53,7 @@ export interface Modulo {
 export const MODULOS: Modulo[] = [
   { key: 'saude', nome: 'Saúde e hábitos' },
   { key: 'financas', nome: 'Finanças pessoais' },
-  { key: 'desenvolvimento', nome: 'Desenvolvimento profissional' },
-  { key: 'formacao', nome: 'Formação e aprendizagem' },
+  { key: 'formacao', nome: 'Formação e desenvolvimento' },
   { key: 'viagens', nome: 'Viagens e experiências' },
   { key: 'projetos', nome: 'Hobbies e projetos pessoais' },
 ];

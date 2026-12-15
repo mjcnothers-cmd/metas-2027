@@ -33,11 +33,17 @@ interface Estado extends Dados {
 function ler(): Estado {
   try {
     const raw = localStorage.getItem(CHAVE_LOCAL);
-    if (raw) return { ...DADOS_VAZIOS, nome: '', ...(JSON.parse(raw) as Partial<Estado>) } as Estado;
+    if (raw) return normalizar({ ...DADOS_VAZIOS, nome: '', ...(JSON.parse(raw) as Partial<Estado>) } as Estado);
   } catch {
     /* estado corrompido: começa vazio */
   }
   return { ...structuredClone(DADOS_VAZIOS), nome: '' };
+}
+
+/** "Desenvolvimento profissional" foi integrado em "Formação e desenvolvimento". */
+function normalizar(e: Estado): Estado {
+  const mover = <T extends { modulo: string | null }>(l: T[]) => l.map((x) => (x.modulo === 'desenvolvimento' ? { ...x, modulo: 'formacao' } : x));
+  return { ...e, goals: mover(e.goals), itens: mover(e.itens), tarefas: mover(e.tarefas) };
 }
 
 function gravar(e: Estado) {

@@ -1,20 +1,6 @@
-import { ModuloClient } from '@/components/modulo-client';
+import { redirect } from 'next/navigation';
 
-export const metadata = { title: 'Desenvolvimento profissional' };
-
+// Desenvolvimento profissional passou a fazer parte de Formação e desenvolvimento.
 export default function Page() {
-  return (
-    <ModuloClient
-      config={{
-        modulo: 'desenvolvimento',
-        titulo: 'Desenvolvimento profissional',
-        sobre: 'Carreira e competências',
-        item: 'projeto',
-        itens: 'projetos',
-        exemploItem: 'Estudo da SNC-AP — módulo de consolidação',
-        rotuloValor: 'Custo',
-        exemploObjetivo: '20 horas de estudo da SNC-AP por mês',
-      }}
-    />
-  );
+  redirect('/formacao');
 }

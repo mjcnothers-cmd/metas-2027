@@ -13,6 +13,11 @@ import { addDays, endOfWeek, startOfWeek } from '@/lib/domain/dates';
 import { atrasadas, ocorrencias } from '@/lib/domain/tarefas';
 import type { Ocorrencia } from '@/lib/domain/tarefas';
 import { hojeISO } from '@/lib/hoje';
+import { icsTarefas, linkGoogle } from '@/lib/domain/calendario';
+import { descarregar } from '@/lib/domain/exportar';
+
+const exportarIcs = (tarefas: Tarefa[], nome: string) =>
+  descarregar(nome, icsTarefas(tarefas, new Date().toISOString()), 'text/calendar;charset=utf-8');
 
 type Vista = 'hoje' | 'semana' | 'todas';
 const COR_PRIORIDADE: Record<Prioridade, string> = { alta: 'var(--vermelho)', media: 'var(--laranja)', baixa: 'var(--muted-2)' };
@@ -124,6 +129,19 @@ export function PlaneadorClient() {
               </Cartao>
             ))
           )}
+          <Cartao titulo="Calendário" subtitulo="Envie as tarefas para o Calendário da Apple, Google ou Outlook">
+            <button
+              type="button"
+              className="btn-ghost w-full"
+              onClick={() => exportarIcs(dados.tarefas, `tarefas-${hoje}.ics`)}
+            >
+              Exportar todas as tarefas (.ics)
+            </button>
+            <p className="mt-2 text-[12px] text-[var(--muted-2)]">
+              No iPhone e no iPad, o ficheiro abre no Calendário. No Google Calendar (computador): Definições › Importar e exportar. Alterações posteriores
+              na aplicação não atualizam o calendário; volte a exportar só as tarefas novas.
+            </p>
+          </Cartao>
         </div>
       )}
 
@@ -236,6 +254,20 @@ function TarefaForm({ edita, hoje, ocupado, onGuardar, onApagar }: { edita?: Tar
       <Rotulo texto="Nota (opcional)">
         <textarea className="campo min-h-[72px]" value={nota} onChange={(e) => setNota(e.target.value)} />
       </Rotulo>
+      {edita && (
+        <div className="flex flex-col gap-1.5">
+          <span className="etiqueta">Adicionar ao calendário</span>
+          <div className="grid grid-cols-2 gap-2">
+            <button type="button" className="btn-ghost text-[15px]" onClick={() => exportarIcs([edita], `${edita.titulo.slice(0, 40).replace(/[^\p{L}\p{N}]+/gu, '-')}.ics`)}>
+              Apple / Outlook
+            </button>
+            <a className="btn-ghost inline-flex items-center justify-center text-[15px]" href={linkGoogle(edita)} target="_blank" rel="noopener noreferrer">
+              Google Calendar
+            </a>
+          </div>
+          <span className="text-[12px] text-[var(--muted-2)]">Usa os dados guardados da tarefa, com alerta 15 minutos antes (ou às 9h, se não tiver hora).</span>
+        </div>
+      )}
       {onApagar && (
         <button type="button" className="btn-ghost w-full text-[var(--vermelho)]" disabled={ocupado} onClick={onApagar}>
           Remover tarefa

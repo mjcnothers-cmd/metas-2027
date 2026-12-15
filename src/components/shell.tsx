@@ -3,7 +3,6 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { MODO_LOCAL } from '@/lib/data';
 import { EntrarGate } from './entrar-gate';
 import {
   IconeAviao,
@@ -17,7 +16,6 @@ import {
   IconeInicio,
   IconeLivro,
   IconeMais,
-  IconePasta,
   IconeSeta,
 } from './icones';
 
@@ -28,8 +26,7 @@ const NAV: Item[] = [
   { href: '/financas', label: 'Finanças pessoais', curto: 'Finanças', Icone: IconeEuro },
   { href: '/saude', label: 'Saúde e hábitos', curto: 'Saúde', Icone: IconeCoracao },
   { href: '/planeador', label: 'Planeador', curto: 'Planeador', Icone: IconeCalendario },
-  { href: '/desenvolvimento', label: 'Desenvolvimento profissional', curto: 'Carreira', Icone: IconePasta },
-  { href: '/formacao', label: 'Formação e aprendizagem', curto: 'Formação', Icone: IconeLivro },
+  { href: '/formacao', label: 'Formação e desenvolvimento', curto: 'Formação', Icone: IconeLivro },
   { href: '/viagens', label: 'Viagens e experiências', curto: 'Viagens', Icone: IconeAviao },
   { href: '/projetos', label: 'Hobbies e projetos', curto: 'Projetos', Icone: IconeEstrela },
   { href: '/estatisticas', label: 'Estatísticas e relatórios', curto: 'Estatísticas', Icone: IconeGrafico },
@@ -81,17 +78,9 @@ export function Shell({ children }: { children: React.ReactNode }) {
             );
           })}
         </nav>
-        <div className="mt-auto px-3 pt-4 text-xs text-[var(--muted-2)]">
-          {MODO_LOCAL ? 'Modo local: dados só neste navegador' : 'Dados protegidos na sua conta'}
-        </div>
       </aside>
 
       <main className="min-w-0 px-4 pb-[calc(96px+env(safe-area-inset-bottom))] pt-4 md:px-0 md:pb-10 md:pt-1">
-        {MODO_LOCAL && (
-          <div data-banner-local className="mb-4 rounded-[16px] bg-[var(--laranja-fundo)] px-4 py-2.5 text-[13px] text-[var(--laranja)]">
-            <strong className="font-semibold">Modo local.</strong> Os dados ficam só neste navegador.
-          </div>
-        )}
         <EntrarGate>{children}</EntrarGate>
       </main>
 

@@ -16,7 +16,6 @@ import { IconeAlvo, IconeCalendario, IconeChama, IconeCheck, IconeGrafico, Icone
 const CURTO: Record<string, string> = {
   saude: 'Saúde',
   financas: 'Finanças',
-  desenvolvimento: 'Carreira',
   formacao: 'Formação',
   viagens: 'Viagens',
   projetos: 'Projetos',
@@ -24,7 +23,6 @@ const CURTO: Record<string, string> = {
 const TOM_MODULO: Record<string, Tom> = {
   saude: 'verde',
   financas: 'azul',
-  desenvolvimento: 'roxo',
   formacao: 'laranja',
   viagens: 'azul',
   projetos: 'roxo',
