@@ -13,13 +13,14 @@ import { addDays, endOfWeek, startOfWeek } from '@/lib/domain/dates';
 import { atrasadas, ocorrencias } from '@/lib/domain/tarefas';
 import type { Ocorrencia } from '@/lib/domain/tarefas';
 import { hojeISO } from '@/lib/hoje';
+import { CalendarioAno } from './ano';
 import { icsTarefas, linkGoogle } from '@/lib/domain/calendario';
 import { descarregar } from '@/lib/domain/exportar';
 
 const exportarIcs = (tarefas: Tarefa[], nome: string) =>
   descarregar(nome, icsTarefas(tarefas, new Date().toISOString()), 'text/calendar;charset=utf-8');
 
-type Vista = 'hoje' | 'semana' | 'todas';
+type Vista = 'hoje' | 'semana' | 'todas' | 'ano';
 const COR_PRIORIDADE: Record<Prioridade, string> = { alta: 'var(--vermelho)', media: 'var(--laranja)', baixa: 'var(--muted-2)' };
 const TEXTO_RECORRENCIA: Record<Recorrencia, string> = { nenhuma: '', diaria: 'todos os dias', semanal: 'todas as semanas', mensal: 'todos os meses' };
 const nomeModulo = (k: string | null) => MODULOS.find((m) => m.key === k)?.nome.split(' ')[0] ?? null;
@@ -54,6 +55,7 @@ export function PlaneadorClient() {
   if (erro) return <p className="erro">{erro}</p>;
   if (!dados) return <p className="p-2 text-[var(--muted)]">A carregar…</p>;
 
+  const semTarefas = dados.tarefas.filter((t) => !t.arquivada_em).length === 0;
   const deHoje = semana.filter((o) => o.data === hoje);
   const feitasSemana = semana.filter((o) => o.feita).length;
   const grupos = lista.reduce<Map<string, Ocorrencia[]>>((m, o) => m.set(o.data, [...(m.get(o.data) ?? []), o]), new Map());
@@ -65,7 +67,17 @@ export function PlaneadorClient() {
       <Cabecalho titulo="Planeador" sobre={diaSemana(hoje)} acao={<BotaoTopo onClick={() => setFolha({})}>Nova tarefa</BotaoTopo>} />
       <Aviso texto={aviso} />
 
-      {dados.tarefas.filter((t) => !t.arquivada_em).length === 0 ? (
+      {semTarefas && vista !== 'ano' && (
+        <div className="mb-4">
+          <SegVista vista={vista} onChange={setVista} />
+        </div>
+      )}
+      {vista === 'ano' ? (
+        <div className="flex flex-col gap-4">
+          <SegVista vista={vista} onChange={setVista} />
+          <CalendarioAno dados={dados} hoje={hoje} ocupado={ocupado} onAlternar={(id, data, feita) => executar(`${id}|${data}`, () => repo.marcarTarefa(id, data, feita))} />
+        </div>
+      ) : semTarefas ? (
         <Cartao>
           <Vazio icone={<IconeCalendario tamanho={36} />} texto="Sem tarefas. Crie tarefas com data, hora, prioridade e repetição (diária, semanal ou mensal).">
             <button type="button" className="btn mt-3" onClick={() => setFolha({})}>
@@ -81,16 +93,7 @@ export function PlaneadorClient() {
             <Metrica valor={String(atraso.length)} rotulo="Em atraso" tom={atraso.length ? 'laranja' : 'neutro'} />
           </div>
 
-          <Segmentado
-            rotulo="Vista"
-            opcoes={[
-              { valor: 'hoje', rotulo: 'Hoje' },
-              { valor: 'semana', rotulo: 'Semana' },
-              { valor: 'todas', rotulo: 'Próximas' },
-            ]}
-            valor={vista}
-            onChange={setVista}
-          />
+          <SegVista vista={vista} onChange={setVista} />
 
           {atraso.length > 0 && vista !== 'semana' && (
             <Cartao titulo="Em atraso">
@@ -157,6 +160,22 @@ export function PlaneadorClient() {
         )}
       </Folha>
     </div>
+  );
+}
+
+function SegVista({ vista, onChange }: { vista: Vista; onChange: (v: Vista) => void }) {
+  return (
+    <Segmentado
+      rotulo="Vista"
+      opcoes={[
+        { valor: 'hoje', rotulo: 'Hoje' },
+        { valor: 'semana', rotulo: 'Semana' },
+        { valor: 'todas', rotulo: 'Próximas' },
+        { valor: 'ano', rotulo: 'Ano' },
+      ]}
+      valor={vista}
+      onChange={onChange}
+    />
   );
 }
 
