@@ -1,7 +1,6 @@
 'use client';
 
 import { useRef, useState } from 'react';
-import { MODO_LOCAL, repo } from '@/lib/data';
 import { apagarLocal, exportarLocal, importarLocal } from '@/lib/data/local-repo';
 import { descarregar } from '@/lib/domain/exportar';
 import { hojeISO } from '@/lib/hoje';
@@ -18,7 +17,7 @@ export function DadosClient() {
   async function exportar() {
     setMsg(null);
     try {
-      const texto = MODO_LOCAL ? exportarLocal() : JSON.stringify({ versao: 1, exportado_em: new Date().toISOString(), dados: await repo.carregar() }, null, 2);
+      const texto = exportarLocal();
       descarregar(`metas-copia-${hojeISO()}.json`, texto, 'application/json');
       setMsg({ ok: true, texto: 'Cópia de segurança descarregada.' });
     } catch (e) {
@@ -42,18 +41,14 @@ export function DadosClient() {
   }
 
   return (
-    <Cartao titulo="Dados" subtitulo={MODO_LOCAL ? 'Guardados só neste navegador. Faça cópias de segurança regularmente.' : 'Os dados estão na sua conta.'}>
-      {MODO_LOCAL && (
-        <p className="mb-4 rounded-[14px] bg-[var(--laranja-fundo)] px-4 py-2.5 text-[14px] text-[var(--laranja)]">
-          <strong className="font-semibold">Modo local.</strong> Os dados deste dispositivo não aparecem nos outros (iPhone e iPad têm dados separados).
-        </p>
-      )}
+    <Cartao titulo="Dados" subtitulo="Guardados só neste dispositivo, sem servidores externos. Faça cópias de segurança regularmente.">
+      <p className="mb-4 rounded-[14px] bg-[var(--laranja-fundo)] px-4 py-2.5 text-[14px] text-[var(--laranja)]">
+        <strong className="font-semibold">Só neste dispositivo.</strong> O iPhone e o iPad têm dados separados. Use a cópia de segurança para passar dados de um para o outro.
+      </p>
       <div className="flex flex-col gap-2.5">
         <button type="button" className="btn w-full" onClick={exportar}>
           Descarregar cópia de segurança
         </button>
-        {MODO_LOCAL && (
-          <>
             <input
               ref={input}
               type="file"
@@ -74,8 +69,6 @@ export function DadosClient() {
             <button type="button" className="btn-ghost w-full text-[var(--vermelho)]" onClick={() => setConfirmar('apagar')}>
               Apagar todos os dados deste navegador
             </button>
-          </>
-        )}
         {confirmar && (
           <div className="bloco mt-1 flex flex-col gap-3 p-4" role="alertdialog" aria-label="Confirmar">
             <p className="text-[15px]">

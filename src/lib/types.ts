@@ -1,4 +1,4 @@
-// Tipos partilhados. Espelham as tabelas de supabase/migrations/0001_init.sql.
+// Tipos partilhados dos dados guardados localmente.
 
 export type GoalTipo = 'numerico' | 'sim_nao';
 export type Frequencia = 'diaria' | 'semanal' | 'mensal' | 'anual' | 'unica';

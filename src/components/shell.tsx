@@ -3,7 +3,6 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { EntrarGate } from './entrar-gate';
 import {
   IconeAlvo,
   IconeAviao,
@@ -47,8 +46,6 @@ export function Shell({ children }: { children: React.ReactNode }) {
 
   useEffect(() => setMaisAberto(false), [path]);
 
-  if (path === '/entrar') return <main className="min-h-screen p-4">{children}</main>;
-
   const maisAtivo = RESTANTES.some((i) => estaAtivo(i.href, path));
 
   return (
@@ -83,7 +80,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
       </aside>
 
       <main className="min-w-0 px-4 pb-[calc(96px+env(safe-area-inset-bottom))] pt-4 md:px-0 md:pb-10 md:pt-1">
-        <EntrarGate>{children}</EntrarGate>
+        {children}
       </main>
 
       {/* Barra de separadores: iPhone */}

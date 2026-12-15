@@ -1,4 +1,4 @@
-// Contrato de dados da aplicação. A interface é a mesma para Supabase (produção) e para o modo local.
+// Contrato de dados da aplicação (implementado em local-repo.ts).
 import type {
   Account,
   AccountSnapshot,
@@ -127,7 +127,7 @@ export interface NovoItem {
 export interface NovasFerias { inicio: string; fim: string; nota: string }
 
 export interface Repo {
-  readonly modo: 'supabase' | 'local';
+  readonly modo: 'local';
   carregar(): Promise<Dados>;
 
   // objetivos
