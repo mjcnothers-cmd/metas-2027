@@ -50,7 +50,7 @@ Lembretes, temporizador, desafios, catálogo de sugestões, conta ou sincroniza�
 - **Toque no resto do cartão:** abre a folha do hábito, com −, + e valor direto, sequência atual e Editar.
 - Por baixo do nome: "★ Novo" ou, com sequência, "★ 12 dias seguidos".
 - Meta cumprida: o valor passa a visto. Limite ultrapassado: valor a vermelho.
-- Hábitos semanais aparecem todos os dias e mostram também "2/3 esta semana".
+- Hábitos semanais aparecem todos os dias e mostram também "2/3 na semana".
 
 ### Hábitos
 Lista com editar, mudar a ordem e arquivar. Os arquivados ficam numa secção própria, onde se podem repor ou eliminar com confirmação.

@@ -1,0 +1,47 @@
+@import "tailwindcss";
+
+/* Cores amostradas da imagem de referência */
+:root {
+  --fundo: #1a1a1a;
+  --lista: #282828;
+  --cartao: #333333;
+  --acao: #454545;
+  --nuvem: #222222;
+  --colina: #2c2c2c;
+  --azul: #428bf4;
+  --laranja: #e6826a;
+  --amarelo: #f0bb55;
+  --rosa: #e0476f;
+  --verde: #498a74;
+  --ave: #f5d8ae;
+  --texto: #f2f2f2;
+  --suave: #a3a3a3;
+  --vermelho: #ff6b5e;
+}
+
+html { -webkit-text-size-adjust: 100%; color-scheme: dark; background: var(--fundo); }
+body {
+  margin: 0;
+  background: var(--fundo);
+  color: var(--texto);
+  font-family: "Raleway Variable", system-ui, sans-serif;
+  font-size: 16px;
+  font-feature-settings: "lnum";
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+button { cursor: pointer; touch-action: manipulation; }
+:focus-visible { outline: 2px solid var(--azul); outline-offset: 2px; }
+
+@layer components {
+  .campo { width: 100%; min-height: 48px; border-radius: 12px; background: var(--fundo); padding: 0 14px; font-size: 16px; color: var(--texto); }
+  .botao { min-height: 48px; border-radius: 14px; background: var(--azul); padding: 0 20px; font-weight: 600; color: #10151d; }
+  .botao-sec { min-height: 48px; border-radius: 14px; background: var(--acao); padding: 0 20px; font-weight: 500; }
+  .opcao { min-height: 44px; border-radius: 12px; background: var(--fundo); padding: 0 14px; font-size: 15px; color: var(--suave); }
+  .opcao[aria-pressed="true"] { background: var(--azul); color: #10151d; font-weight: 600; }
+  .opcao:disabled { opacity: 0.35; }
+  .sem-barra { scrollbar-width: none; }
+  .sem-barra::-webkit-scrollbar { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
