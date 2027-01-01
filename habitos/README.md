@@ -13,6 +13,9 @@ npm test
 npm run build   # site estático em out/, com sw.js para uso sem internet
 ```
 
+## Ficheiro único
+`npm run html` gera `habitos.html`, a app inteira num só ficheiro, para abrir no navegador de um computador. Os dados ficam nesse navegador. No iPhone, a pré-visualização de ficheiros não garante que os dados fiquem guardados.
+
 ## Instalar no iPhone
 Depois de publicada: abrir no Safari › Partilhar › Adicionar ao ecrã principal.
 

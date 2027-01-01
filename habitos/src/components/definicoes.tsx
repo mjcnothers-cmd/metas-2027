@@ -50,7 +50,9 @@ export function Definicoes({ acoes }: { acoes: Acoes }) {
       <section className="rounded-[13px] bg-[var(--cartao)] p-4">
         <h2 className="text-[17px] font-semibold">Cópia de segurança</h2>
         <p className="mb-4 mt-2 text-[15px] leading-snug text-[var(--suave)]">
-          Os dados estão só neste telemóvel. Se apagar a app, apaga também os dados: guarde uma cópia de vez em quando.
+          {process.env.NEXT_PUBLIC_HTML
+            ? 'Os dados estão só neste navegador. Se limpar os dados do navegador, perde-os: guarde uma cópia de vez em quando.'
+            : 'Os dados estão só neste telemóvel. Se apagar a app, apaga também os dados: guarde uma cópia de vez em quando.'}
         </p>
         <button type="button" className="botao mb-2 w-full" onClick={descarregar}>Descarregar cópia</button>
         <button type="button" className="botao-sec w-full" onClick={() => ficheiro.current?.click()}>Repor a partir de cópia</button>

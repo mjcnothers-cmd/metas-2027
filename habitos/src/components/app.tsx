@@ -17,7 +17,7 @@ export function App() {
   const [formulario, setFormulario] = useState<{ habito?: Habito } | null>(null);
 
   useEffect(() => {
-    if (process.env.NODE_ENV === 'production' && 'serviceWorker' in navigator) void navigator.serviceWorker.register('/sw.js').catch(() => undefined);
+    if (process.env.NODE_ENV === 'production' && !process.env.NEXT_PUBLIC_HTML && 'serviceWorker' in navigator) void navigator.serviceWorker.register('/sw.js').catch(() => undefined);
   }, []);
 
   const ir = (s: Separador) => {
