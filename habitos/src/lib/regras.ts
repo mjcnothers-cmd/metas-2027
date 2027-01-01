@@ -7,9 +7,21 @@ export function regraEm(h: Habito, dia: string): Regra | null {
   return h.regras.findLast((r) => r.desde <= dia) ?? null;
 }
 
+const emPausa = (h: Habito, dia: string): boolean =>
+  (h.arquivadoEm !== null && dia >= h.arquivadoEm) || h.pausas.some((p) => dia >= p.de && dia < p.ate);
+
+/** Há dias em arquivo entre `de` e `ate` (inclusive)? */
+export const temPausa = (h: Habito, de: string, ate: string): boolean =>
+  (h.arquivadoEm !== null && ate >= h.arquivadoEm) || h.pausas.some((p) => ate >= p.de && de < p.ate);
+
+export function reporHabito(h: Habito, hoje: string): Habito {
+  const pausa = h.arquivadoEm && h.arquivadoEm < hoje ? [{ de: h.arquivadoEm, ate: hoje }] : [];
+  return { ...h, arquivadoEm: null, pausas: [...h.pausas, ...pausa] };
+}
+
 export function previstoEm(h: Habito, dia: string): boolean {
   const r = regraEm(h, dia);
-  if (!r || (h.arquivadoEm && dia >= h.arquivadoEm)) return false;
+  if (!r || emPausa(h, dia)) return false;
   return r.frequencia.tipo !== 'dias' || r.frequencia.dias.includes(diaSemana(dia));
 }
 
@@ -21,10 +33,10 @@ export function cumprido(h: Habito, r: RegistosHabito, dia: string): boolean {
   return valor >= (regra.registo === 'feito' ? 1 : regra.meta);
 }
 
-/** Dias cumpridos na semana que contém `dia`, até `ate` (por omissão, domingo). */
-export function feitosNaSemana(h: Habito, r: RegistosHabito, dia: string, ate = somarDias(segunda(dia), 6)): number {
+/** Dias cumpridos na semana que contém `dia`. */
+export function feitosNaSemana(h: Habito, r: RegistosHabito, dia: string): number {
   let n = 0;
-  for (let d = segunda(dia), i = 0; i < 7 && d <= ate; d = somarDias(d, 1), i++) if (cumprido(h, r, d)) n++;
+  for (let d = segunda(dia), i = 0; i < 7; d = somarDias(d, 1), i++) if (cumprido(h, r, d)) n++;
   return n;
 }
 

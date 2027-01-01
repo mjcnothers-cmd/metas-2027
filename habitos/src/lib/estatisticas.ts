@@ -1,5 +1,5 @@
 import { maior, menor, segunda, somarDias } from './datas';
-import { cumprido, feitosNaSemana, previstoEm, regraEm } from './regras';
+import { cumprido, feitosNaSemana, previstoEm, regraEm, temPausa } from './regras';
 import type { Habito, Registos, RegistosHabito } from './tipos';
 
 export interface Sequencia {
@@ -8,15 +8,8 @@ export interface Sequencia {
   unidade: 'dia' | 'semana';
 }
 
-/** Dia em que começou o tipo de frequência atual. Mudar de tipo recomeça a sequência. */
-function inicioDaFrequencia(h: Habito): string {
-  let i = h.regras.length - 1;
-  while (i > 0 && h.regras[i - 1].frequencia.tipo === h.regras[i].frequencia.tipo) i--;
-  return maior(h.regras[i].desde, h.inicio);
-}
-
+/** Mudar o tipo de frequência recomeça a sequência atual, mas a melhor mantém-se (na mesma unidade). */
 export function sequencia(h: Habito, r: RegistosHabito, hoje: string): Sequencia {
-  const inicio = inicioDaFrequencia(h);
   let atual = 0;
   let melhor = 0;
   const conta = (ok: boolean) => {
@@ -25,23 +18,30 @@ export function sequencia(h: Habito, r: RegistosHabito, hoje: string): Sequencia
   };
 
   if (h.regras.at(-1)?.frequencia.tipo === 'semanal') {
-    for (let s = segunda(inicio); s <= hoje; s = somarDias(s, 7)) {
-      const regra = regraEm(h, menor(somarDias(s, 6), hoje));
-      const ok = regra?.frequencia.tipo === 'semanal' && feitosNaSemana(h, r, s) >= regra.frequencia.vezes;
-      // A semana em curso e a de início, se incompletas, não contam como falha.
-      if (ok || (s !== segunda(hoje) && s >= inicio)) conta(ok);
+    for (let s = segunda(h.inicio); s <= hoje; s = somarDias(s, 7)) {
+      const domingo = somarDias(s, 6);
+      const f = regraEm(h, menor(domingo, hoje))?.frequencia;
+      if (f?.tipo !== 'semanal') {
+        atual = 0;
+        continue;
+      }
+      // Semanas incompletas (em curso, de início ou com dias em arquivo) não contam como falha.
+      const completa = domingo < hoje && regraEm(h, s)?.frequencia.tipo === 'semanal' && !temPausa(h, s, domingo);
+      const ok = feitosNaSemana(h, r, s) >= f.vezes;
+      if (ok || completa) conta(ok);
     }
     return { atual, melhor, unidade: 'semana' };
   }
 
-  for (let d = inicio; d <= hoje; d = somarDias(d, 1)) {
-    if (!previstoEm(h, d)) continue;
+  let tipo: string | undefined;
+  for (let d = h.inicio; d <= hoje; d = somarDias(d, 1)) {
+    const regra = regraEm(h, d);
+    if (regra?.frequencia.tipo !== tipo) atual = 0;
+    tipo = regra?.frequencia.tipo;
+    if (tipo === 'semanal' || !previstoEm(h, d)) continue;
     const ok = cumprido(h, r, d);
-    if (d === hoje) {
-      const limite = regraEm(h, d)?.registo === 'limite';
-      // Hoje ainda está em aberto: um limite só pode falhar, o resto só pode somar.
-      if (limite === ok) continue;
-    }
+    // Hoje ainda está em aberto: um limite só pode falhar, o resto só pode somar.
+    if (d === hoje && (regra?.registo === 'limite') === ok) continue;
     conta(ok);
   }
   return { atual, melhor, unidade: 'dia' };
@@ -61,10 +61,15 @@ export function taxa(h: Habito, r: RegistosHabito, de: string, ate: string): { c
     }
     const fim = menor(somarDias(segunda(d), 6), ate);
     let dias = 0;
-    for (let x = maior(segunda(d), h.inicio); x <= fim; x = somarDias(x, 1)) dias++;
+    let feitos = 0;
+    for (let x = segunda(d); x <= fim; x = somarDias(x, 1)) {
+      if (!previstoEm(h, x)) continue;
+      dias++;
+      if (cumprido(h, r, x)) feitos++;
+    }
     const porDia = f.vezes / 7;
     previsto += porDia;
-    feito += porDia * Math.min(1, feitosNaSemana(h, r, d, fim) / (porDia * dias));
+    feito += porDia * Math.min(1, feitos / (porDia * dias));
   }
   return { cumprido: feito, previsto };
 }

@@ -22,6 +22,8 @@ export interface Habito {
   periodo: Periodo;
   inicio: string;
   arquivadoEm: string | null;
+  /** Intervalos em arquivo, de `de` (inclusive) a `ate` (exclusive). Não contam para nada. */
+  pausas: { de: string; ate: string }[];
   ordem: number;
   regras: Regra[];
 }

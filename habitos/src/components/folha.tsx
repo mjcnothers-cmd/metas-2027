@@ -4,7 +4,7 @@ import { useEffect, useRef, type ReactNode } from 'react';
 import { Simbolo } from './icones';
 
 /** Folha que sobe do fundo do ecrã. Montar só quando estiver aberta. */
-export function Folha({ titulo, aoFechar, children }: { titulo: string; aoFechar: () => void; children: ReactNode }) {
+export function Folha({ titulo, aoFechar, fixa = false, children }: { titulo: string; /** Não fecha ao tocar fora, para não perder o que foi escrito. */ fixa?: boolean; aoFechar: () => void; children: ReactNode }) {
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     const d = ref.current;
@@ -20,7 +20,7 @@ export function Folha({ titulo, aoFechar, children }: { titulo: string; aoFechar
       ref={ref}
       aria-label={titulo}
       onCancel={(e) => { e.preventDefault(); aoFechar(); }}
-      onClick={(e) => { if (e.target === ref.current) aoFechar(); }}
+      onClick={(e) => { if (!fixa && e.target === ref.current) aoFechar(); }}
       className="mx-auto mb-0 mt-auto max-h-[88dvh] w-full max-w-[430px] overflow-y-auto overscroll-contain rounded-t-[24px] bg-[var(--lista)] text-[var(--texto)] backdrop:bg-black/60"
     >
       <div className="px-4 pb-[max(20px,env(safe-area-inset-bottom))]">

@@ -61,3 +61,21 @@ test('no mês, o período anterior acaba no último dia existente', () => {
   const fev = Object.fromEntries(Array.from({ length: 28 }, (_, i) => [`2027-02-${String(i + 1).padStart(2, '0')}`, 1]));
   expect(comparar([h], { h: fev }, 'mes', '2027-03-31').anterior).toBe(100);
 });
+test('o tempo em arquivo não conta: nem falha, nem dia cumprido', () => {
+  const pausas = [{ de: '2027-04-11', ate: '2027-04-22' }];
+  const h = habito({}, { pausas });
+  const r = dias([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
+  expect(atual(h, r)).toBe(10);
+  expect(taxa(h, r, '2027-04-01', '2027-04-21')).toEqual({ cumprido: 10, previsto: 10 });
+  expect(atual(habito({ registo: 'limite', meta: 2 }, { pausas }), {})).toBe(10);
+  const s = habito({ frequencia: { tipo: 'semanal', vezes: 2 } }, { inicio: '2027-03-29', pausas: [{ de: '2027-04-07', ate: '2027-04-20' }] });
+  expect(atual(s, dias([1, 2, 20, 21]))).toBe(2);
+});
+test('semanal arquivado a meio da semana só conta os dias ativos', () => {
+  const t = taxa(habito({ frequencia: { tipo: 'semanal', vezes: 2 } }, { inicio: '2027-04-12', arquivadoEm: '2027-04-15' }), dias([12]), '2027-04-12', '2027-04-18');
+  expect(t.cumprido / t.previsto).toBeCloseTo(1);
+});
+test('mudar o tipo de frequência não apaga a melhor sequência', () => {
+  const h = alterarRegra(habito(), { registo: 'feito', meta: 1, unidade: 'vezes', frequencia: { tipo: 'dias', dias: [1, 2, 3, 4, 5, 6] } }, '2027-04-21');
+  expect(sequencia(h, dias(Array.from({ length: 20 }, (_, i) => i + 1)), '2027-04-21')).toEqual({ atual: 0, melhor: 20, unidade: 'dia' });
+});

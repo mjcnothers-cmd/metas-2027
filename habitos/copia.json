@@ -1,0 +1,98 @@
+{
+  "versao": 1,
+  "habitos": [
+    {
+      "id": "2d24cc49-cfd6-422e-86fc-525a5a39e230",
+      "nome": "Ler",
+      "icone": "agua",
+      "cor": "azul",
+      "periodo": "qualquer",
+      "inicio": "2027-04-22",
+      "arquivadoEm": null,
+      "pausas": [],
+      "ordem": 0,
+      "regras": [
+        {
+          "registo": "contador",
+          "meta": 20,
+          "unidade": "páginas",
+          "frequencia": {
+            "tipo": "diaria"
+          },
+          "desde": "2027-04-22"
+        }
+      ]
+    },
+    {
+      "id": "eab4b0f8-46bc-48a6-82f7-cad97a147a8c",
+      "nome": "Ginásio",
+      "icone": "agua",
+      "cor": "azul",
+      "periodo": "qualquer",
+      "inicio": "2027-04-22",
+      "arquivadoEm": null,
+      "pausas": [],
+      "ordem": 1,
+      "regras": [
+        {
+          "registo": "feito",
+          "meta": 1,
+          "unidade": "vezes",
+          "frequencia": {
+            "tipo": "dias",
+            "dias": [
+              4
+            ]
+          },
+          "desde": "2027-04-22"
+        }
+      ]
+    },
+    {
+      "id": "22301a12-f761-4649-a9a6-d9574178a7f3",
+      "nome": "Sem açúcar",
+      "icone": "agua",
+      "cor": "azul",
+      "periodo": "qualquer",
+      "inicio": "2027-04-22",
+      "arquivadoEm": null,
+      "pausas": [],
+      "ordem": 2,
+      "regras": [
+        {
+          "registo": "limite",
+          "meta": 0,
+          "unidade": "vezes",
+          "frequencia": {
+            "tipo": "diaria"
+          },
+          "desde": "2027-04-22"
+        }
+      ]
+    },
+    {
+      "id": "336b793a-a258-4ef2-9914-f3c11862f745",
+      "nome": "Meditar",
+      "icone": "agua",
+      "cor": "azul",
+      "periodo": "qualquer",
+      "inicio": "2027-04-22",
+      "arquivadoEm": null,
+      "pausas": [],
+      "ordem": 3,
+      "regras": [
+        {
+          "registo": "feito",
+          "meta": 1,
+          "unidade": "vezes",
+          "frequencia": {
+            "tipo": "semanal",
+            "vezes": 3
+          },
+          "desde": "2027-04-22"
+        }
+      ]
+    }
+  ],
+  "registos": {}
+}

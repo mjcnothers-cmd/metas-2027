@@ -4,18 +4,20 @@ import { EstadoSchema } from './validacao';
 const CHAVE = 'habitos-v1';
 const vazio = (): Estado => ({ versao: 1, habitos: [], registos: {} });
 
-export function ler(s: Storage): { estado: Estado; aviso: string | null } {
+export function ler(s: Storage): { estado: Estado; aviso: string | null; protegido: boolean } {
   const texto = s.getItem(CHAVE);
-  if (texto === null) return { estado: vazio(), aviso: null };
+  if (texto === null) return { estado: vazio(), aviso: null, protegido: false };
   try {
-    return { estado: EstadoSchema.parse(JSON.parse(texto)), aviso: null };
+    return { estado: EstadoSchema.parse(JSON.parse(texto)), aviso: null, protegido: false };
   } catch {
+    // Protegido: não há cópia do original, por isso não pode ser substituído por registos novos.
+    let protegido = false;
     try {
       s.setItem(`${CHAVE}-corrompido`, texto);
     } catch {
-      /* sem espaço para a cópia: o aviso mantém-se */
+      protegido = true;
     }
-    return { estado: vazio(), aviso: 'Não foi possível ler os dados guardados. Reponha uma cópia de segurança em Definições.' };
+    return { estado: vazio(), aviso: 'Não foi possível ler os dados guardados. Reponha uma cópia de segurança em Definições.', protegido };
   }
 }
 

@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, type FormEvent, type ReactNode } from 'react';
+import { menor, somarDias } from '@/lib/datas';
 import { alterarRegra, mudarInicio } from '@/lib/regras';
 import type { Cor, Frequencia, Habito, Periodo, Regra } from '@/lib/tipos';
 import { Folha } from './folha';
@@ -36,6 +37,8 @@ export function Formulario({ habito, hoje, aoGuardar, aoFechar }: { habito?: Hab
   const [inicio, setInicio] = useState(habito?.inicio ?? hoje);
   const [erro, setErro] = useState<string | null>(null);
 
+  const minimo = menor(habito?.inicio ?? hoje, somarDias(hoje, -730));
+
   const guardar = (e: FormEvent) => {
     e.preventDefault();
     const n = registo === 'feito' ? 1 : lerNumero(meta);
@@ -44,19 +47,20 @@ export function Formulario({ habito, hoje, aoGuardar, aoFechar }: { habito?: Hab
     if (registo === 'contador' && n === 0) return setErro('A meta tem de ser maior do que zero.');
     if (tipo === 'dias' && dias.length === 0) return setErro('Escolha pelo menos um dia.');
     if (!inicio || inicio > hoje) return setErro('A data de início não pode ser posterior a hoje.');
+    if (inicio < minimo) return setErro('A data de início pode ter, no máximo, dois anos.');
 
     const frequencia: Frequencia = tipo === 'diaria' ? { tipo } : tipo === 'dias' ? { tipo, dias: [...dias].sort() } : { tipo, vezes };
     const regra = { registo, meta: n, unidade: registo === 'feito' ? 'vezes' : unidade.trim() || 'vezes', frequencia };
     const campos = { nome: nome.trim(), icone, cor, periodo };
     const novo: Habito = habito
       ? { ...alterarRegra(mudarInicio(habito, inicio), regra, hoje), ...campos }
-      : { id: crypto.randomUUID(), ...campos, inicio, arquivadoEm: null, ordem: 0, regras: [{ ...regra, desde: inicio }] };
+      : { id: crypto.randomUUID(), ...campos, inicio, arquivadoEm: null, pausas: [], ordem: 0, regras: [{ ...regra, desde: inicio }] };
     if (aoGuardar(novo)) aoFechar();
     else setErro('Não foi possível guardar. Liberte espaço no telemóvel e tente de novo.');
   };
 
   return (
-    <Folha titulo={habito ? 'Editar hábito' : 'Novo hábito'} aoFechar={aoFechar}>
+    <Folha titulo={habito ? 'Editar hábito' : 'Novo hábito'} fixa aoFechar={aoFechar}>
       <form onSubmit={guardar} noValidate>
         <label className="mb-5 block">
           <span className="mb-2 block text-[14px] text-[var(--suave)]">Nome</span>
@@ -117,7 +121,7 @@ export function Formulario({ habito, hoje, aoGuardar, aoFechar }: { habito?: Hab
         </Grupo>
         <label className="mb-5 block">
           <span className="mb-2 block text-[14px] text-[var(--suave)]">Data de início</span>
-          <input type="date" className="campo appearance-none" value={inicio} max={hoje} onChange={(e) => setInicio(e.target.value)} />
+          <input type="date" className="campo appearance-none" value={inicio} min={minimo} max={hoje} onChange={(e) => setInicio(e.target.value)} />
         </label>
         {erro && <p role="alert" className="mb-3 text-[15px] text-[var(--vermelho)]">{erro}</p>}
         <button type="submit" className="botao w-full">Guardar</button>

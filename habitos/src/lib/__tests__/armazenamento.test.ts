@@ -11,9 +11,9 @@ const e: Estado = { versao: 1, habitos: [habito()], registos: { h: dias([1, 2]) 
 
 test('grava e lê; vazio não avisa', () => {
   const s = memoria();
-  expect(ler(s)).toEqual({ estado: { versao: 1, habitos: [], registos: {} }, aviso: null });
+  expect(ler(s)).toEqual({ estado: { versao: 1, habitos: [], registos: {} }, aviso: null, protegido: false });
   gravar(s, e);
-  expect(ler(s)).toEqual({ estado: e, aviso: null });
+  expect(ler(s)).toEqual({ estado: e, aviso: null, protegido: false });
 });
 test('dados ilegíveis: avisa e preserva o original', () => {
   const s = memoria({ 'habitos-v1': '{estragado' });
@@ -34,4 +34,12 @@ test('cópia de segurança: ida e volta, e recusa de ficheiros inválidos', () =
   const limiteSemanal = { ...e, habitos: [habito({ registo: 'limite', frequencia: { tipo: 'semanal', vezes: 2 } })] };
   expect(() => importar(JSON.stringify(limiteSemanal))).toThrow(erro);
   expect(() => importar(JSON.stringify({ ...e, registos: { h: { '2027-02-31': 1 } } }))).toThrow(erro);
+});
+test('se nem a cópia dos dados ilegíveis couber, protege o original', () => {
+  const s = { getItem: () => '{estragado', setItem: () => { throw new Error(); } } as unknown as Storage;
+  expect(ler(s).protegido).toBe(true);
+  expect(ler(memoria({ 'habitos-v1': '{estragado' })).protegido).toBe(false);
+});
+test('recusa datas de início absurdas', () => {
+  expect(() => importar(JSON.stringify({ ...e, habitos: [habito({}, { inicio: '0202-04-01' })] }))).toThrow();
 });

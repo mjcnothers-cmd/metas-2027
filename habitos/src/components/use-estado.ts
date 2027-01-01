@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { gravar, ler } from '@/lib/armazenamento';
 import { hojeISO } from '@/lib/datas';
+import { reporHabito } from '@/lib/regras';
 import type { Estado, Habito } from '@/lib/tipos';
 
 /** Estado da app, guardado no equipamento. Só usar no navegador. */
@@ -10,6 +11,7 @@ export function useEstado() {
   const [inicial] = useState(() => ler(localStorage));
   const [estado, setEstado] = useState(inicial.estado);
   const [erro, setErro] = useState(inicial.aviso);
+  const [protegido, setProtegido] = useState(inicial.protegido);
   const [hoje, setHoje] = useState(() => hojeISO());
 
   useEffect(() => {
@@ -27,11 +29,16 @@ export function useEstado() {
   }, []);
 
   /** Grava primeiro; o ecrã só muda se a gravação correr bem. */
-  const mudar = (novo: Estado): boolean => {
+  const mudar = (novo: Estado, repor = false): boolean => {
+    if (protegido && !repor) {
+      setErro(inicial.aviso);
+      return false;
+    }
     try {
       gravar(localStorage, novo);
       setEstado(novo);
       setErro(null);
+      setProtegido(false);
       return true;
     } catch (e) {
       setErro(e instanceof Error ? e.message : 'Não foi possível guardar.');
@@ -62,7 +69,7 @@ export function useEstado() {
       });
     },
     arquivar: (id: string) => mudarHabito(id, { arquivadoEm: hoje }),
-    repor: (id: string) => mudarHabito(id, { arquivadoEm: null }),
+    repor: (id: string) => mudar({ ...estado, habitos: estado.habitos.map((h) => (h.id === id ? reporHabito(h, hoje) : h)) }),
     eliminar(id: string) {
       const registos = { ...estado.registos };
       delete registos[id];
@@ -76,7 +83,7 @@ export function useEstado() {
       const ordem = { [id]: outro.ordem, [outro.id]: lista[i].ordem };
       return mudar({ ...estado, habitos: estado.habitos.map((h) => ({ ...h, ordem: ordem[h.id] ?? h.ordem })) });
     },
-    substituir: (e: Estado) => mudar(e),
+    substituir: (e: Estado) => mudar(e, true),
   };
 }
 

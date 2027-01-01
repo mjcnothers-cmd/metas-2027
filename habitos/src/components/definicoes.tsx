@@ -3,6 +3,7 @@
 import { useRef, useState } from 'react';
 import { exportar, importar } from '@/lib/armazenamento';
 import type { Estado } from '@/lib/tipos';
+import { AvisoInstalar } from './aviso-instalar';
 import { Cabecalho } from './cabecalho';
 import { Folha } from './folha';
 import type { Acoes } from './use-estado';
@@ -45,6 +46,7 @@ export function Definicoes({ acoes }: { acoes: Acoes }) {
   return (
     <div className="px-[14px]">
       <Cabecalho titulo="Definições" />
+      <AvisoInstalar />
       <section className="rounded-[13px] bg-[var(--cartao)] p-4">
         <h2 className="text-[17px] font-semibold">Cópia de segurança</h2>
         <p className="mb-4 mt-2 text-[15px] leading-snug text-[var(--suave)]">

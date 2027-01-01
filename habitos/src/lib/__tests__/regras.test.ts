@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { alterarRegra, cumprido, feitosNaSemana, mudarInicio, previstoEm, regraEm } from '@/lib/regras';
+import { alterarRegra, cumprido, feitosNaSemana, mudarInicio, previstoEm, regraEm, reporHabito } from '@/lib/regras';
 import { dias, habito } from './fabrica';
 
 const HOJE = '2027-04-22';
@@ -43,4 +43,11 @@ test('mudar o início estende ou corta as regras', () => {
 });
 test('feitos na semana conta de segunda a domingo', () => {
   expect(feitosNaSemana(habito({ frequencia: { tipo: 'semanal', vezes: 3 } }), dias([18, 19, 21, 26]), HOJE)).toBe(2);
+});
+test('repor um hábito guarda o intervalo em arquivo', () => {
+  const h = habito({}, { arquivadoEm: '2027-04-11' });
+  expect(reporHabito(h, HOJE)).toMatchObject({ arquivadoEm: null, pausas: [{ de: '2027-04-11', ate: HOJE }] });
+  expect(reporHabito(habito({}, { arquivadoEm: HOJE }), HOJE).pausas).toEqual([]);
+  expect(previstoEm(reporHabito(h, HOJE), '2027-04-15')).toBe(false);
+  expect(previstoEm(reporHabito(h, HOJE), HOJE)).toBe(true);
 });

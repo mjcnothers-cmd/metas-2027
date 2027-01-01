@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { formatar, menor } from '@/lib/datas';
 import { previstoEm } from '@/lib/regras';
 import type { Habito, Periodo } from '@/lib/tipos';
+import { AvisoInstalar } from './aviso-instalar';
 import type { Separador } from './barra';
 import { Cartao } from './cartao';
 import { FaixaDias } from './faixa-dias';
@@ -54,9 +55,10 @@ export function Hoje({ acoes, ir, criar, editar }: { acoes: Acoes; ir: (s: Separ
           ))}
         </ul>
       ) : (
-        <div className="px-8 pt-4 text-center text-[var(--suave)]">
+        <div className="px-[14px] pb-4 text-center text-[var(--suave)]">
           {estado.habitos.length === 0 ? (
             <>
+              <AvisoInstalar />
               <p className="mb-4">Ainda não tem hábitos.</p>
               <button type="button" className="botao" onClick={criar}>Criar hábito</button>
             </>

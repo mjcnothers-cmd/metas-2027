@@ -72,10 +72,12 @@ Descarregar cópia de segurança, repor a partir de cópia (substitui tudo, com 
 4. Dias fixos: os dias não previstos são ignorados.
 5. X vezes por semana: a sequência conta semanas. A semana em curso não quebra; a semana de início, se incompleta e não cumprida, é ignorada.
 6. O limite máximo só se combina com frequência diária ou dias fixos.
-7. Mudar meta, tipo ou frequência vale de hoje em diante; o passado mantém a regra da altura. Mudar o tipo de frequência recomeça a sequência; mudar só a meta não.
+7. Mudar meta, tipo ou frequência vale de hoje em diante; o passado mantém a regra da altura. Mudar o tipo de frequência recomeça a sequência atual, sem apagar a melhor; mudar só a meta não.
 8. Taxas: contam dias fechados, até ontem. Compara-se com o mesmo número de dias do período anterior (no mês, até ao último dia existente). Sem dias fechados, mostra "—".
-9. Taxa dos semanais: feitos no troço da semana a dividir pelo previsto proporcional a esses dias, com máximo de 100%.
+9. Taxa dos semanais: feitos no troço da semana a dividir pelo previsto proporcional a esses dias, com máximo de 100%. Uma semana repartida por dois meses é avaliada desde segunda-feira em ambos.
 10. Taxa global: total cumprido a dividir pelo total previsto.
+11. O tempo em arquivo não conta, nem como falha nem como dia cumprido.
+12. A data de início pode recuar, no máximo, dois anos.
 
 ## Aspeto
 Cores amostradas da imagem:
